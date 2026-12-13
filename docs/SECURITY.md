@@ -1,6 +1,6 @@
 # Execution threat model
 
-**Status — fixed Phase 2A probes only. Candidate execution is blocked.** Never import, test, compile, install or run generated programs on the host. This includes debugging, replay, CI and code suggested by another agent.
+**Status — Phase 2B testing, fixed reviewed diagnostics only. Candidate execution is blocked.** Never import, test, compile, install or run generated programs on the host. This includes debugging, replay, CI and code suggested by another agent.
 
 ## Scope and trust
 
@@ -41,16 +41,20 @@ Keep the trusted supervision wrapper outside the candidate process and its writa
 
 ## Local verification
 
-Phase 2A uses only the existing guest cat, touch and sleep utilities. The offline import also contains yes, which is never invoked. No shell, interpreter, compiler, host directory, source payload or user-specified program is supplied to the container.
+Phase 2B reuses only the existing guest cat, touch and sleep utilities. The offline import also contains yes, which is never invoked. No shell, interpreter, compiler, host directory, source payload or user-specified program is supplied to the container.
 
-Reproduce on an authorised ARM64 Mac with Colima 0.10.3, a trusted cached guest disk and an unused evolve-2a profile. Check the cache and profile inventory first. Stop if a download would be needed. Never repurpose an existing profile. The following commands describe the reviewed local setup.
+Reproduce on an authorised ARM64 Mac with Colima 0.10.3, a trusted cached guest disk and an unused evolve-2a profile. Check the cache and profile inventory first. Use the locally measured cache entry under ~/Library/Caches/colima/caches/ named b0992ab88f5a3c0c436bbb3065c01466f20dc1dd0eb0a60299d410176f21a1c3. Before boot, verify its SHA-256 with shasum -a 256 against 1fc0354f4f99734ce3886628cc7af8b0437c1a1d391b126bd09cba0df35ee53f. This is a local pin, not a publisher signature. Stop if a download would be needed. Never repurpose an existing profile. The following commands describe the local setup used for this study.
 
 ```sh
 colima start evolve-2a --runtime docker --cpus 4 --memory 6 --disk 12 --mount none --activate=false --ssh-agent=false --ssh-config=false --port-forwarder none --binfmt=false --kubernetes=false
-colima ssh -p evolve-2a -- findmnt -rn -o FSTYPE,SOURCE
+colima ssh -p evolve-2a -- findmnt -rn -o TARGET,SOURCE,FSTYPE,OPTIONS,PROPAGATION
+colima ssh -p evolve-2a -- dpkg-query -W coreutils libc6
+colima ssh -p evolve-2a -- sha256sum /usr/bin/cat /usr/bin/touch /usr/bin/yes /usr/bin/sleep /lib/ld-linux-aarch64.so.1 /lib/aarch64-linux-gnu/libc.so.6
 ```
 
-Inspect the live inventory for unexpected shares before importing. Confirm the daemon is dedicated and empty. The guest provisioning command packages only existing binaries and libraries.
+Compare the live inventory to [guest.mounts](../evolve/policy/guest.mounts) and binary hashes to [guest.sha256](../evolve/policy/guest.sha256) before importing. The cached Ubuntu 24.04.4 LTS ARM64 guest reported coreutils 9.4-3ubuntu6.2 and libc6:arm64 2.39-0ubuntu8.7. The dynamic loader and libc are the only libraries in the single-layer image. The tar command fixes entry order, timestamps and numeric ownership, dereferencing library links. The same import on two fresh VMs reproduced the Phase 2A layer b1e372438e833058e41e4d6416b411b725440348543505fbbf10ed030eb62740. Docker image IDs can vary with import time. Resolve the local tag only to inspect the layer and empty image configuration, then launch by the recorded immutable ID with pulling disabled.
+
+The live recovery command is opt-in. It temporarily stops the dedicated guest's main Docker daemon process with SIGSTOP after scheduling an independent SIGCONT via systemd. The client also requests resume in a finally block. Never use a shared daemon. It exercises only the already reviewed sleep fixture. Stop on any failure and preserve the private evidence. Confirm the daemon is dedicated and empty. The guest provisioning command packages only existing binaries and libraries.
 
 ```sh
 colima ssh -p evolve-2a -- sh -c 'cd / && tar --format=gnu --owner=0 --group=0 --mtime=@0 -chf - usr/bin/cat usr/bin/touch usr/bin/yes usr/bin/sleep lib/ld-linux-aarch64.so.1 lib/aarch64-linux-gnu/libc.so.6 | docker import - evolve-probes:local'
@@ -58,9 +62,19 @@ python3.12 -E -S -B -m evolve.isolation
 python3.12 -E -S -B -m tests.live_recovery
 ```
 
-Review each private runs/ directory, including the intentionally interrupted ledger. Verify no remaining containers and destroy only the disposable profile with `colima delete evolve-2a --data` after confirming ownership. Repeat provisioning for a new study. A changed layer digest requires independent review. Never substitute a different image to bypass a rejection.
+Review each private runs/ directory, including the intentionally interrupted ledgers. Rebuild the [bounded report](evidence/phase-2b.json) from trusted local evidence with the full run ID followed by the four drill IDs. For the recorded study the command is
+
+```sh
+python3.12 -E -S -B -m evolve.report 1797178802896819000 1797178866512266000 1797178871223384000 1797178876414142000 1797178881759886000
+```
+
+For a new study replace the numeric IDs with those in runs/ and the drill output. The private ledgers and logs are required for exact replay. The committed summary omits raw machine identifiers and cannot independently authenticate the private records. Do not feed untrusted SQLite or JSON files to the reporter.
+
+Verify no remaining containers and destroy only the disposable profile with `colima delete evolve-2a --data` after confirming ownership. Repeat provisioning for a new study. A changed layer digest requires independent review. Never substitute a different image to bypass a rejection.
 
 ## Target observations · 2026-12-13
+
+Historical Phase 2A observations follow. The Phase 2B watchdog replaces restart-based cleanup.
 
 | Implemented check | Observed on this Mac with Docker server 29.5.2 |
 | --- | --- |
@@ -73,8 +87,23 @@ Review each private runs/ directory, including the intentionally interrupted led
 | Bounded streams and host timeout | Finite repeated reads and missing-file diagnostics exceeded the two independent 8192-byte caps. Sleep was still running at the deadline and was forcibly removed. |
 | Cleanup and recovery | Empty daemon after each completed probe. Forced supervisor exit retained the final hold. Startup removed the stale fixture before a successful new suite. |
 
+## Phase 2B results
+
+The [independent review of PR #3](https://github.com/ryancburke/evolve/pull/3) covered the fixed worker definitions at 47c879c. Their source block matches that commit byte for byte. The canonical argument digest in the report is enforced before use. The three pressure cases reuse existing argument vectors. New host supervision, reporting and fault injection are submitted for independent review here. No new worker programs were run.
+
+| Boundary | Check and observation | Limit of evidence |
+| --- | --- | --- |
+| Guest shares | Exact Colima and home-normalised Lima configuration hashes. Compare every guest target, source, type, option and propagation entry including stacked mounts. Only autofs descriptor and pipe numbers vary. No host share was present. | Internal guest mounts are shared within Linux. The read-only provisioning ISO and virtual disks remain trusted. No defence against a compromised guest. |
+| Control path | Host socket owner, mode 0600, device and inode. Guest socket 0660 root:docker. Matched daemon ID, kernel, cgroup driver, runtime, version and TCP listener owners. Only sshd and dnsmasq observed. | Same-host-UID clients and guest docker group members can control Docker. Colima forwards Docker and containerd sockets to the host. The VM has networking. |
+| Worker mounts | Compare [mountinfo policy](../evolve/policy/worker.mounts) including read-only root, propagation fields, pinned runtime file paths and /dev/null masks. No shared worker mount fields. Successful root write denial. | /proc, /dev, /dev/pts and /dev/mqueue have writable flags. Device tmpfs is 64 MiB. Mount flags alone cannot establish every write permission. |
+| Process | All five capability masks zero, UID/GID and only group 65534, namespace PID 1, NoNewPrivs and one active filter. Guest namespace comparison during the stall showed private mount, PID, network, IPC, UTS and cgroup namespaces. | User namespace shared with the guest. The process self-report is trusted only for reviewed fixtures. |
+| Syscalls | Deny by default. Removed ioctl and dup from the Phase 2A list. Exact inspect comparison plus active filter check. Socket creation, cloning, tracing, BPF and mount operations are outside the list. | execve is required for initial runtime launch. openat, openat2, file mutations and executable mappings remain possible within OS permissions. No hostile syscall testing or independent filter attestation. |
+| Resource pressure | A dedicated parent cgroup throttled six CPU periods at 1000 µs per 500000 µs, recorded 35 max events and one local OOM kill at 65536 bytes, and rejected a fork with pids.max zero. The kernel journal matched the full child ID. | Tests constrained startup. CPU client reached its two-second deadline. Memory and PID tests denied startup. They do not prove saturation behaviour of a running program at the ordinary limits. |
+| Deadline and output | Both 8192-byte streams overflowed independently. The three-second sleep exited 137. During supervisor stall the 700 ms watchdog triggered at 700.47 ms and verified removal by 2.17 s. | Trigger time, kill delivery and cleanup completion are different. No real-time guarantee. |
+| Recovery | Separate SIGKILL, SIGINT, stalled supervisor and paused daemon drills verified removal and empty inventory. During the daemon pause the watchdog triggered at 704.73 ms and verified removal by 4.16 s after recovery. | Transient daemon unavailability was live. Persistent loss and identity replacement were simulated offline. |
+
 ## Remaining gates
 
-The observations are specific to one guest, kernel and runtime configuration. They do not authenticate the cached disk or prove absence of all channels. The host trusts Colima, the SSH control path and the daemon. Guest management sockets remain forwarded to the host. A process with the same host UID can reach the daemon. The guest itself has networking. Only the worker was network restricted.
+Stop on a failed preflight, unknown counter, uncertain cleanup or profile fence. Do not clear the fence by hand, reuse the VM or refund an interrupted reservation. Preserve evidence, inspect the dedicated VM through a trusted channel, then dispose of it. Review and requalify a fresh profile before further diagnostic work.
 
-The profile check recognises the tested configuration text and samples the live inventory before the suite. It cannot exclude mid-run changes. Independently audit mount targets, forwarding, writable runtime mounts, daemon access, image provenance and the syscall list. The filter allows initial program execution. It has not been reviewed for hostile workloads. Validate resource enforcement under controlled pressure, real cancellation, daemon loss and independent watchdog teardown before expanding scope. A failed cleanup requires inspection and disposal. No untrusted execution is authorised by passing these probes.
+A simultaneous watchdog or host failure, loss of the SSH channel, storage rollback, guest compromise, a malicious same-UID client and permanent daemon replacement remain outside the demonstrated guarantees. Policy sampling cannot exclude races. Disk exhaustion was not attempted because the approved diagnostics have no bounded bulk-write fixture. Read-only root and no daemon logs do not prove disk-pressure enforcement. No signed upstream chain was available for the cached disk. Independent review must address these gaps, writable pseudo-filesystems, syscall scope, user namespaces, ordinary-limit pressure and the separate future evaluator protocol. The gate remains closed for untrusted execution and Phase 3.

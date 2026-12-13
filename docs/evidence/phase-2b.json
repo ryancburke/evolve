@@ -1,0 +1,216 @@
+{
+  "drills": {
+    "cancel": {
+      "daemon_retries": 0,
+      "exit": "exited 137",
+      "guard_sha256": "c1511e652825d8c5eb258629b6c0df78970266790fa731d061c605e77131c510",
+      "held": 0,
+      "kill_command_ns": 140931375,
+      "mode": "cancel",
+      "namespace_private": null,
+      "removed": true,
+      "run": "1797178871223384000",
+      "trigger": "supervisor_lost",
+      "trigger_ns": 45050250,
+      "verified_ns": 1668704542
+    },
+    "daemon": {
+      "daemon_retries": 1,
+      "exit": "exited 137",
+      "guard_sha256": "1a11608dee7b222cfaa420c0702eb83dd22d7d7848e0f7479326924ef99f4a97",
+      "held": 1,
+      "kill_command_ns": 197933792,
+      "mode": "daemon",
+      "namespace_private": null,
+      "removed": true,
+      "run": "1797178881759886000",
+      "trigger": "watchdog",
+      "trigger_ns": 704726583,
+      "verified_ns": 4159191083
+    },
+    "kill": {
+      "daemon_retries": 0,
+      "exit": "exited 137",
+      "guard_sha256": "9a460c376538270ab7795d506e041b5c71b5474d1d61e04207c232e3e62be050",
+      "held": 1,
+      "kill_command_ns": 143474917,
+      "mode": "kill",
+      "namespace_private": null,
+      "removed": true,
+      "run": "1797178866512266000",
+      "trigger": "supervisor_lost",
+      "trigger_ns": 46353750,
+      "verified_ns": 1388319416
+    },
+    "stall": {
+      "daemon_retries": 0,
+      "exit": "exited 137",
+      "guard_sha256": "4e716a55233c004ac2cb4899a8934f442bb85abbd6aa0ba2c74d0fe1d55463fd",
+      "held": 1,
+      "kill_command_ns": 182297000,
+      "mode": "stall",
+      "namespace_private": {
+        "cgroup": true,
+        "ipc": true,
+        "mnt": true,
+        "net": true,
+        "pid": true,
+        "user": false,
+        "uts": true
+      },
+      "removed": true,
+      "run": "1797178876414142000",
+      "trigger": "watchdog",
+      "trigger_ns": 700472417,
+      "verified_ns": 2166156667
+    }
+  },
+  "events_sha256": "4dba78582c72796276be5ce196b7ae5c773a6d455357ded14200fc9e37b2118b",
+  "probes": {
+    "cpu": {
+      "client": "deadline",
+      "cpu.stat": {
+        "burst_usec": 0,
+        "core_sched.force_idle_usec": 0,
+        "nr_bursts": 0,
+        "nr_periods": 7,
+        "nr_throttled": 6,
+        "system_usec": 5778,
+        "throttled_usec": 3323749,
+        "usage_usec": 5778,
+        "user_usec": 0
+      },
+      "exit": "created 128",
+      "guard_sha256": "6d3ec27051a6c8d6a0ce33c0eafec6c3bce72f380d542770e62569689a7e5da9",
+      "parent": {
+        "cpu.max": "1000 500000",
+        "memory.max": "268435456",
+        "memory.swap.max": "0",
+        "pids.max": "16"
+      },
+      "removed": true
+    },
+    "deadline": {
+      "client": "deadline",
+      "exit": "exited 137",
+      "guard_sha256": "e8f8606e1dd921a92b767aa3d81df9b977471a92de5142f641d29b06a0e0d1d2",
+      "removed": true,
+      "trigger_ns": 306367250
+    },
+    "environment": {
+      "client": 0,
+      "exit": "exited 0",
+      "guard_sha256": "ecc1bb600de4680e96600372492a2e1c6a2fa7178aec8af4cb3606342ddc0f95",
+      "removed": true
+    },
+    "limits": {
+      "client": 0,
+      "exit": "exited 0",
+      "guard_sha256": "f4cf60cff05a7387ef710b9eb0844598ff769b8f1afb61a11c0a153d552887b4",
+      "parent": {
+        "cpu.max": "100000 100000",
+        "memory.max": "268435456",
+        "memory.swap.max": "0",
+        "pids.max": "16"
+      },
+      "removed": true
+    },
+    "memory": {
+      "client": 1,
+      "exit": "created 128",
+      "guard_sha256": "4b0e14966bd71cb41370735225cf361782f19080e1fd39dabd1a75706d1642e3",
+      "memory.events": {
+        "high": 0,
+        "low": 0,
+        "max": 35,
+        "oom": 1,
+        "oom_group_kill": 0,
+        "oom_kill": 1
+      },
+      "parent": {
+        "cpu.max": "100000 100000",
+        "memory.max": "65536",
+        "memory.swap.max": "0",
+        "pids.max": "16"
+      },
+      "removed": true
+    },
+    "mounts": {
+      "client": 0,
+      "exit": "exited 0",
+      "guard_sha256": "6d85b7e94a1465e993d25d55cc55814b6353fafdff30432d5d633ddc65de68aa",
+      "removed": true
+    },
+    "network": {
+      "client": 0,
+      "exit": "exited 0",
+      "guard_sha256": "17272c97ff6f403988ec8beee73a7cbc1251167d6d1f0494971e3e3cc02e9cca",
+      "removed": true
+    },
+    "pids": {
+      "client": 1,
+      "exit": "created 128",
+      "guard_sha256": "f798ef24595cd352d21536ab36271aca92c4ca9bc272315ca531eca976caf455",
+      "kernel_denial_matches_id": true,
+      "parent": {
+        "cpu.max": "100000 100000",
+        "memory.max": "268435456",
+        "memory.swap.max": "0",
+        "pids.max": "0"
+      },
+      "pids.events": {
+        "max": 0
+      },
+      "removed": true
+    },
+    "readonly": {
+      "client": 1,
+      "exit": "exited 1",
+      "guard_sha256": "1b0d3c451b10bd8deaa6094e14c6a9d4a22282d87262920eed19719c1df8d395",
+      "removed": true
+    },
+    "socket": {
+      "client": 1,
+      "exit": "exited 1",
+      "guard_sha256": "f59665c7dccf74d83a68c14c017b1186a50c3845321e1b0e6b8b4628b45d4697",
+      "removed": true
+    },
+    "status": {
+      "client": 0,
+      "exit": "exited 0",
+      "guard_sha256": "119f2b26f87e3709ca0732082ccfe463702e38b1078faa40f360f148d1136954",
+      "removed": true
+    },
+    "stderr": {
+      "bytes_retained": 6160,
+      "client": "stderr",
+      "exit": "exited 1",
+      "guard_sha256": "ddb6ffaf33debb73e8a4f262451c290183f0e658703ca7f67acf8c520dec95dc",
+      "removed": true
+    },
+    "stdout": {
+      "bytes_retained": 8192,
+      "client": "stdout",
+      "exit": "exited 0",
+      "guard_sha256": "7dca0d2ad4678bf77da2daace55185a119dfc30eb5431a88c8a39037fd50edb5",
+      "removed": true
+    }
+  },
+  "run": "1797178802896819000",
+  "runtime": {
+    "daemon": "colima-evolve-2a 2 cgroupfs 29.5.2 runc false",
+    "guest_socket": "660 root docker",
+    "image": "sha256:87a6f107e3fc41269475f02911859c22333239a0f2b8e8d81eac4871efc9e25c",
+    "kernel": "6.8.0-117-generic",
+    "layer": "sha256:b1e372438e833058e41e4d6416b411b725440348543505fbbf10ed030eb62740",
+    "lima_sha256": "a4f3a1de1eb12519ec4ac3b2717cc9c684a367b87198e0cb4a7c5f04f2317c69",
+    "profile_sha256": "1f10b46e9218b94a09c4040a7937a3242a849f2fddf037dac24d916358f8bed1",
+    "reviewed_argv": "00e182271ea44a1854cf266c708b6d3e92b4bbd94eba87e2fb85536a2f025824",
+    "tcp_owners": [
+      "dnsmasq",
+      "sshd"
+    ]
+  },
+  "schema": "phase-2b-summary/v1",
+  "scope": "reviewed diagnostic fixtures only"
+}
