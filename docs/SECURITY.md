@@ -30,3 +30,11 @@ Docker's [security overview](https://docs.docker.com/engine/security/) describes
 Residual risks include kernel vulnerabilities, timing channels, shared-host interference and candidates recognising input distributions. A worker can subvert its own Python wrapper. Hidden inputs become visible when served. Do not equate exact outputs with proof of pure function behaviour.
 
 On suspected compromise stop dispatch, isolate the VM, preserve bounded external evidence, invalidate affected runs and notify the operator. Revoke potentially exposed credentials and rebuild from trusted inputs before repeating all gates. Never replay a suspicious artifact on the host.
+
+## Phase 1A review status
+
+Every proposed control remains unverified on the target machine. No launcher, guest or container is used in this phase. The trusted fixture checks run locally on reviewed data and project code only.
+
+For a future gate, treat the dedicated Colima VM as a second containment boundary around containers sharing its guest kernel. Configure an empty host mount list explicitly, including removal of any default home and temporary directory shares. Inspect effective guest mounts and each container mount independently. Reject unexpected shares even if read-only. Only the trusted host launcher may reach the dedicated daemon endpoint. Check the selected daemon identity, forwarding rules and effective socket permissions. No worker receives that endpoint.
+
+Keep the trusted supervision wrapper outside the candidate process and its writable namespaces. It owns framing, deadlines and any guest accounting. The loader inside a worker can be compromised after loading code. Its type checks are advisory. Validate frames and counts independently on the host and withhold API compliance claims where source review cannot resolve ambiguity. Capture effective policy observations alongside the requested configuration and fail closed on missing evidence. Guest compromise invalidates guest measurements.

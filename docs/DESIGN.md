@@ -1,6 +1,20 @@
 # MVP technical design
 
-Proposal for review. All numerical limits are pilot settings to validate before freezing a study.
+## Implemented in Phase 1A
+
+Python 3.12 standard library only. The [contract and comparators](../evolve/histogram.py) accept exact bytes and check exact list and integer types in process. Purity and absence of state remain review obligations. The [public corpus](../evolve/fixtures.py) contains four literal cases and seven sizes across four patterns. SHAKE-256 expands ASCII domain labels with an unsigned 64-bit decimal seed and size. The skew mask retains a nonzero byte at 13 of 256 mask values. Some tiny or constant cases may coincide. No confirmation inputs exist.
+
+The [recorder](../evolve/records.py) exposes `record(path, seed)` and `replay(path)` for trusted local pathlib paths. Use a fresh file under ignored runs/ in an existing directory. One writer creates it exclusively and appends canonical ASCII JSON lines in order.
+
+1. The fixture-run/v1 manifest binds byte-histogram/v1, development/v1, seed, ordered comparator IDs and exact/v1 analysis. Bump versions when semantics change.
+2. Each case records Counter then repeated count with input digest, output and diagnosis. Six final negative observations test container type, length, element type, range, total and wrong bins.
+3. The final line stores the observation count and SHA-256 over preceding lines including newlines. Replay regenerates inputs, checks the plan and recomputes diagnoses without running comparators. Unexpected diagnoses appear in failures. Invalid or interrupted archives raise ValueError. Preserve them and use a new path.
+
+This format assumes trusted local files and a single writer. It detects accidental drift but provides no authentication or crash recovery. It omits timing, machine metadata and reservations. The full experimental archive below is future work.
+
+## Proposed pilot
+
+All resource limits require calibration before freezing a study.
 
 ## One contract
 
@@ -24,7 +38,7 @@ For each trial start a fresh container, load one implementation, complete a fixe
 
 ## Proposed hard ceilings
 
-One run gets 5 proposals, 8,192 input and 2,048 output tokens per call, 120 seconds per inference, 30 minutes total including calibration, 300 container launches and USD 0 external spend. Use an enforceable local inference timeout and token cap. One worker at a time, 1 CPU quota, 256 MiB RAM, no swap, 16 PIDs and 10 seconds wall time per launch. Limit source to 32 KiB. Bound the VM separately to 4 vCPUs and 6 GiB. Abort at the earliest applicable limit. Reserve 60 launches for confirmation plus teardown time. Enforce an outer deadline even when estimates fail. Local energy and hardware costs remain unpriced. If calibration cannot fit, revise limits before a new study.
+One run gets 5 proposals, 8,192 input and 2,048 output tokens per call, 120 seconds per inference, 30 minutes total including calibration, 300 container launches and USD 0 external spend. Use an enforceable local inference timeout and token cap. One worker at a time, 1 CPU quota, 256 MiB RAM, no swap, 16 PIDs and 10 seconds wall time per launch. Limit source to 32 KiB. Bound the VM separately to 4 vCPUs and 6 GiB. Abort at the earliest applicable limit. Reserve 62 launches for confirmation (two validation and 60 timed), 620 seconds of launch time plus a separately calibrated upper bound for setup and teardown. Stop search before consuming this reserve. If it cannot be secured, report budget exhaustion without confirmation. Enforce an outer deadline even when estimates fail. Local energy and hardware costs remain unpriced. If calibration cannot fit, revise limits before a new study.
 
 ## Minimal archive
 

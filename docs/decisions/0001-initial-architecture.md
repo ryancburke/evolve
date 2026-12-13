@@ -1,12 +1,12 @@
 # ADR 0001 · Start with a local evaluator and one proposer
 
-Proposed 2026-12-13. Pending maintainer review.
+Conditionally approved 2026-12-13. Implementation authorised through Phase 1A only.
 
 ## Context
 
 The research questions concern search quality under constraints. Introducing agent teams, multiple providers and persistent retrieval together would confound attribution. The most immediate uncertainty is whether a local judge can detect meaningful improvements while resisting invalid submissions.
 
-## Proposed decision
+## Decision
 
 Use one sequential Python controller, immutable task definitions, disposable restricted workers in a dedicated VM and an append-only local experiment archive. Start with reviewed fixtures, then a single offline proposer for a bounded adaptive search. Measure externally and confirm one locked candidate on fresh inputs. See [architecture](../ARCHITECTURE.md) and [protocol](../EXPERIMENTS.md).
 
@@ -25,7 +25,7 @@ Use one sequential Python controller, immutable task definitions, disposable res
 
 The pilot sacrifices throughput and breadth for auditability. Transport costs can obscure small improvements. Archive replay can reproduce a calculation but cannot promise identical timings or model output.
 
-- Does end-to-end batch latency match the intended research claim? If kernel time is essential, design a separately trusted measurement boundary.
+- What transport share permits useful sensitivity, and can guest CPU accounting resolve small batches?
 - Can Colima enforce every required control on this machine? What evidence warrants moving to per-trial VMs?
 - Which locally available model, runtime and licence fit the memory budget and permit reproducible reporting?
 - Should a future numerical-library comparator become mandatory before broader claims? How much replication is affordable after calibration?
@@ -33,11 +33,10 @@ The pilot sacrifices throughput and breadth for auditability. Transport costs ca
 
 Revisit after controls fail, before introducing another search policy or when the threat model changes. Record superseding decisions separately.
 
-## Questions for independent review
+## Review amendments · 2026-12-13
 
-These issues remain open. No protocol change is assumed.
-
-- **Measurement symmetry.** The [protocol](../EXPERIMENTS.md) runs sealed checks in the first confirmation launches. Could that extra warm-up bias the first pair or expose checks to candidate state?
-- **Evidence of API compliance.** The [worker protocol](../DESIGN.md) transmits counts, losing Python type information. What evidence should reviewers require if the candidate can interfere with the wrapper?
-- **Budget feasibility.** Thirty confirmation pairs require 60 launches. At the full per-launch timeout those launches alone take ten minutes of the thirty-minute run. How should the controller reserve time for teardown and handle insufficient remaining time?
-- **Memory study.** H5 asks when the first success occurs. A single locked confirmation reveals nothing about whether earlier unselected candidates would have passed. How should that outcome be defined before the later study?
+- **Measurement.** Use host-observed warm service latency as primary. The [protocol](../EXPERIMENTS.md) separates guest CPU accounting, calibration and function-only claims. No performance evidence exists.
+- **Symmetry and reserves.** Both arms validate in separate disposable launches before fresh paired workers receive identical warm-ups. Reserve 62 confirmation launches plus bounded overhead. Feasibility under the overall cap remains untested.
+- **Trust.** Require the [isolation evidence](../SECURITY.md) for a dedicated guest without host shares. Keep daemon access and supervision outside workers. Encoded counts cannot establish original Python types. Review source and withhold acceptance if uncertain.
+- **Scope.** The histogram tests correctness and archive integrity. Require separately justified numerical and graph tasks before generalising. Compare manual engineering under recorded budgets. Track promising development results separately from locked confirmations.
+- **Phase 1A.** Use a fixed versioned JSON Lines plan and exact replay for public trusted fixtures. Defer crash recovery, search, timing and execution infrastructure. The target machine has no verified isolation controls on record.
