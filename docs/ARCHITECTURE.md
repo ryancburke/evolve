@@ -114,3 +114,9 @@ sequenceDiagram
 ```
 
 The watchdog shares host trust with the supervisor. Its independent process lifetime and guest control channel address supervisor failure and temporary daemon stalls. No credential or workload input crosses the guard pipe. See [ADR 0003](decisions/0003-independent-watchdog.md) and [remaining gates](SECURITY.md#remaining-gates).
+
+## Phase 3A trusted host path
+
+The [calibration controller](../evolve/calibration.py) reserves a pair, generates the shared inputs and computes oracle frames before either arm. It starts a fresh [host process](../evolve/host_worker.py) per arm. The pipe carries length-prefixed data and fixed binary replies. The host process uses the existing histogram methods only. A/B order changes execution order, never ratio orientation. Each accepted record is persisted before its hash is committed to the local ledger.
+
+The [offline analyser](../evolve/analysis.py) checks schedule, inputs and timing records and reports each clock boundary separately. It never needs a live worker, VM or model. No host timings flow into an isolated study. See [ADR 0004](decisions/0004-host-calibration.md).

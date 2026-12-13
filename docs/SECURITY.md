@@ -1,6 +1,6 @@
 # Execution threat model
 
-**Status — Phase 2B testing, fixed reviewed diagnostics only. Candidate execution is blocked.** Never import, test, compile, install or run generated programs on the host. This includes debugging, replay, CI and code suggested by another agent.
+**Status — Phase 3A permits reviewed host benchmarks. Containers remain limited to fixed Phase 2A diagnostics. Candidate execution is blocked.** Never import, test, compile, install or run generated programs on the host. This includes debugging, replay, CI and code suggested by another agent.
 
 ## Scope and trust
 
@@ -106,4 +106,8 @@ The [independent review of PR #3](https://github.com/ryancburke/evolve/pull/3) c
 
 Stop on a failed preflight, unknown counter, uncertain cleanup or profile fence. Do not clear the fence by hand, reuse the VM or refund an interrupted reservation. Preserve evidence, inspect the dedicated VM through a trusted channel, then dispose of it. Review and requalify a fresh profile before further diagnostic work.
 
-A simultaneous watchdog or host failure, loss of the SSH channel, storage rollback, guest compromise, a malicious same-UID client and permanent daemon replacement remain outside the demonstrated guarantees. Policy sampling cannot exclude races. Disk exhaustion was not attempted because the approved diagnostics have no bounded bulk-write fixture. Read-only root and no daemon logs do not prove disk-pressure enforcement. No signed upstream chain was available for the cached disk. Independent review must address these gaps, writable pseudo-filesystems, syscall scope, user namespaces, ordinary-limit pressure and the separate future evaluator protocol. The gate remains closed for untrusted execution and Phase 3.
+A simultaneous watchdog or host failure, loss of the SSH channel, storage rollback, guest compromise, a malicious same-UID client and permanent daemon replacement remain outside the demonstrated guarantees. Policy sampling cannot exclude races. Disk exhaustion was not attempted because the approved diagnostics have no bounded bulk-write fixture. Read-only root and no daemon logs do not prove disk-pressure enforcement. No signed upstream chain was available for the cached disk. Independent review must address these gaps, writable pseudo-filesystems, syscall scope, user namespaces, ordinary-limit pressure and the separate future evaluator protocol. The gate remains closed for untrusted execution. The [PR #4 review](https://github.com/ryancburke/evolve/pull/4) accepted diagnostic hardening only. Pending guard EOF, unexpected output and wait-failure tests remain security follow-ups.
+
+## Phase 3A exception for trusted measurement
+
+[ADR 0004](decisions/0004-host-calibration.md) permits local execution of the two reviewed Phase 1A histogram methods, their redundant repetition and a fixed empty protocol response. Only synthetic byte inputs are allowed. The local process is trusted and has normal host privileges. Pipe framing, fixed method selection and timeouts provide measurement hygiene only. Do not supply external implementations or add a source loader. No Colima profile, policy or command is changed. The host alarm cannot guarantee termination under machine suspension or an uninterruptible operation. Keep external files and candidate artifacts outside the import path.

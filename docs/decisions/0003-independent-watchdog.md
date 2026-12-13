@@ -1,6 +1,6 @@
 # ADR 0003 · Separate deadline authority and guest cgroup teardown
 
-Proposed for independent Phase 2B review on 2026-12-13. Scope remains the reviewed Phase 2A worker commands.
+Accepted for reviewed diagnostics only in [PR #4](https://github.com/ryancburke/evolve/pull/4). Scope remains the reviewed Phase 2A worker commands.
 
 ## Decision
 
