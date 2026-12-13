@@ -61,8 +61,29 @@ Each worker represents a fresh container per trial. All exits require teardown. 
 - Local files support inspection and replay. They assume a trusted operator and single writer. Hashes detect drift against a trusted manifest but cannot prevent an operator rewriting history.
 - A proposer takes public context and returns text plus usage metadata. Keep provider details there. Defer a general plugin system, agent messaging, retrieval store and scheduler until a controlled comparison requires them. The archive is write-only from the search policy's perspective except for explicitly filtered current-run feedback.
 
-See [MVP design](DESIGN.md) for run semantics and [ADR 0001](decisions/0001-initial-architecture.md) for the pending decision.
+See [MVP design](DESIGN.md) for run semantics and [ADR 0001](decisions/0001-initial-architecture.md) for the initial decision.
 
-## Phase 1A boundary
+## Historical Phase 1A boundary
 
 Only the trusted Python contract, public development inputs, standard-library comparisons and local record/replay exist. The diagrams describe future execution. The primary metric is host-observed warm service latency. The optional [guest CPU measure](EXPERIMENTS.md) requires a separately protected supervisor and calibration. Neither is implemented. No candidate-controlled clock or wrapper verdict is authoritative.
+
+## Phase 2A implementation
+
+The earlier proposal and sequence diagrams describe a later system. Today's only live worker is a fixed guest utility. The supervisor has no source, model, input payload, arbitrary image or command option on its command line.
+
+```mermaid
+flowchart LR
+  subgraph Host
+    S[Trusted supervisor] --> L[SQLite ledger]
+    S --> E[Local JSON Lines evidence]
+  end
+  subgraph V[Dedicated Colima VM]
+    D[Docker daemon] --> W[Disposable utility container]
+    M[Guest mount inventory]
+  end
+  S -->|Profile SSH| M
+  S -->|Owner-only Unix socket| D
+  W -->|Bounded attached pipes via daemon| S
+```
+
+The supervisor compares guest and host endpoint identities. It inspects each created container before starting it. The VM, daemon and installed diagnostics remain trusted. Container observations are useful because the probes are fixed. A future hostile worker could lie. The controller cannot use the same self-reports as independent proof for candidate execution. See [ADR 0002](decisions/0002-fixed-isolation-probes.md).
