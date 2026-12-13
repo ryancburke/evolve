@@ -1,8 +1,10 @@
 """Offline checks. No process, daemon or guest is required by these tests."""
 
 import json
+import tempfile
+from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from evolve import isolation as iso
 
@@ -23,7 +25,7 @@ def inspected():
 
 class IsolationTests(unittest.TestCase):
     def test_guest_mounts(self):
-        rows = ["ext4 /dev/vda1", "cgroup2 cgroup2"]
+        rows = (iso.POLICY / "guest.mounts").read_text().splitlines()
         iso.check_mounts(rows)
         for extra in ("virtiofs mount0", "9p home", "fuse.sshfs home", "nfs remote",
                       "ext4 /host", "unknown unknown"):
@@ -64,12 +66,14 @@ class IsolationTests(unittest.TestCase):
                 iso.check_container(inspected() | change, "pinned", "status")
 
     def test_worker_mount_and_environment(self):
-        root = "1 0 0:1 / / ro - overlay overlay rw"
-        iso.check_worker_mounts(root)
+        cid = "a" * 64
+        rows = (iso.POLICY / "worker.mounts").read_text().replace("CID", cid)
+        root = "\n".join("1 0 0:1 " + line for line in rows.splitlines())
+        iso.check_worker_mounts(root, cid)
         for extra in ("2 1 0:2 / /host ro - virtiofs mount0 ro",
                       "2 1 0:2 / /dev/other rw - ext4 /dev/vda rw"):
             with self.assertRaises(RuntimeError):
-                iso.check_worker_mounts(root + "\n" + extra)
+                iso.check_worker_mounts(root + "\n" + extra, cid)
         with self.assertRaises(RuntimeError):
             iso.check_result("environment", 0, "PATH=/bin\0HOSTNAME=box\0HOME=/\0CANARY=x", "")
 
@@ -86,10 +90,16 @@ class IsolationTests(unittest.TestCase):
         control.assert_not_called()
 
     def test_cancellation_cleanup(self):
-        with patch.object(iso, "_control", side_effect=KeyboardInterrupt), \
-                patch.object(iso, "cleanup") as cleanup, self.assertRaises(KeyboardInterrupt):
-            iso._trial("status", "image", "profile", lambda **kw: None)
-        cleanup.assert_called_once()
+        guard = MagicMock()
+        guard.wait.return_value = 1
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(iso.subprocess, "Popen", return_value=guard), \
+                patch.object(iso.selectors, "DefaultSelector") as selector:
+            selector.return_value.__enter__.return_value.select.side_effect = KeyboardInterrupt
+            with self.assertRaises(KeyboardInterrupt):
+                iso._trial("status", Path(tmp), "identity", lambda **kw: None)
+        guard.stdin.close.assert_called_once()
+        guard.wait.assert_called_once()
 
     def test_reject_unowned_container(self):
         with patch.object(iso, "_control", side_effect=["a" * 64, "/other"]) as control, \

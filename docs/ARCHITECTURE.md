@@ -87,3 +87,30 @@ flowchart LR
 ```
 
 The supervisor compares guest and host endpoint identities. It inspects each created container before starting it. The VM, daemon and installed diagnostics remain trusted. Container observations are useful because the probes are fixed. A future hostile worker could lie. The controller cannot use the same self-reports as independent proof for candidate execution. See [ADR 0002](decisions/0002-fixed-isolation-probes.md).
+
+## Phase 2B control boundary
+
+```mermaid
+sequenceDiagram
+    participant S as Supervisor
+    participant L as Accounting ledger
+    participant G as Independent guard
+    participant V as Guest cgroup via SSH
+    participant D as Dedicated dockerd
+    S->>L: Reserve launch
+    S->>G: Start new session for fixed probe
+    G->>V: Set and verify outer limits
+    G->>D: Create and inspect pinned worker
+    G-->>S: Arm deadline and return exact ID
+    S->>D: Attach and start
+    Note over G: Completion byte, pipe EOF or timeout
+    G->>V: Kill subtree and read counters
+    G->>D: Match daemon and remove exact fixture
+    G->>V: Verify empty and remove group
+    G-->>S: Exit after verified cleanup
+    opt Supervisor survives
+        S->>L: Settle verified outcome
+    end
+```
+
+The watchdog shares host trust with the supervisor. Its independent process lifetime and guest control channel address supervisor failure and temporary daemon stalls. No credential or workload input crosses the guard pipe. See [ADR 0003](decisions/0003-independent-watchdog.md) and [remaining gates](SECURITY.md#remaining-gates).

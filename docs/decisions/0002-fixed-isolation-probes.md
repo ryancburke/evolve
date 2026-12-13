@@ -1,6 +1,6 @@
 # ADR 0002 · Permit only fixed, finite guest diagnostics
 
-Proposed for independent review, 2026-12-13. Applies through Phase 2A.
+Accepted for fixed Phase 2A diagnostics only on 2026-12-13. [ADR 0003](0003-independent-watchdog.md) revises lifecycle ownership for Phase 2B.
 
 ## Context
 
@@ -14,4 +14,4 @@ Use an explicitly provisioned disposable VM, a trusted host supervisor and a val
 
 Sharing the default VM would expose unrelated workloads and make cleanup ambiguous. Pulling a general-purpose image requires external access and expands the available programs. Passing scripts or source to a worker introduces an execution interface before independent review. Instead, the suite is tied to one reviewed guest layout. Image, platform or runtime changes may require requalification.
 
-A killed supervisor has no independent watchdog today. Finite probes and startup reconciliation are acceptable for this diagnostic study only. The operator owns VM provisioning and destruction. Further work requires separate approval. See [remaining gates](../SECURITY.md#remaining-gates).
+Phase 2A had no independent watchdog. Finite probes and startup reconciliation are acceptable for this diagnostic study only. The operator owns VM provisioning and destruction. Further work requires separate approval. See [remaining gates](../SECURITY.md#remaining-gates).
