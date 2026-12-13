@@ -1,6 +1,6 @@
 # ADR 0001 · Start with a local evaluator and one proposer
 
-Conditionally approved 2026-12-13. Implementation authorised through Phase 1A only.
+Conditionally approved 2026-12-13. Phase 1A merged. Phase 1B authorised for local accounting only.
 
 ## Context
 
@@ -40,3 +40,7 @@ Revisit after controls fail, before introducing another search policy or when th
 - **Trust.** Require the [isolation evidence](../SECURITY.md) for a dedicated guest without host shares. Keep daemon access and supervision outside workers. Encoded counts cannot establish original Python types. Review source and withhold acceptance if uncertain.
 - **Scope.** The histogram tests correctness and archive integrity. Require separately justified numerical and graph tasks before generalising. Compare manual engineering under recorded budgets. Track promising development results separately from locked confirmations.
 - **Phase 1A.** Use a fixed versioned JSON Lines plan and exact replay for public trusted fixtures. Defer crash recovery, search, timing and execution infrastructure. The target machine has no verified isolation controls on record.
+
+## Phase 1B amendment · 2026-12-13
+
+Use one standard-library SQLite ledger per trusted run for atomic event and head commits. This is a local file with one owner. A database service and concurrent scheduling remain deferred. Keep the immutable Phase 1A archive independent. Conservatively hold unresolved reservations and permit inspection only after interruption. Never repeat work automatically. See [accounting semantics](../DESIGN.md#phase-1b-accounting).

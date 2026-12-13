@@ -8,9 +8,33 @@ The [recorder](../evolve/records.py) exposes `record(path, seed)` and `replay(pa
 
 1. The fixture-run/v1 manifest binds byte-histogram/v1, development/v1, seed, ordered comparator IDs and exact/v1 analysis. Bump versions when semantics change.
 2. Each case records Counter then repeated count with input digest, output and diagnosis. Six final negative observations test container type, length, element type, range, total and wrong bins.
-3. The final line stores the observation count and SHA-256 over preceding lines including newlines. Replay regenerates inputs, checks the plan and recomputes diagnoses without running comparators. Unexpected diagnoses appear in failures. Invalid or interrupted archives raise ValueError. Preserve them and use a new path.
+3. The final line stores the observation count and SHA-256 over preceding lines including newlines. Replay regenerates inputs, checks the plan and recomputes diagnoses without running comparators. Negative observations are reconstructed from the frozen fixture plan and compared with the entire stored line. Arbitrary negative observations are outside this format. Unexpected diagnoses appear in failures. Invalid or interrupted archives raise ValueError. Preserve them and use a new path.
 
 This format assumes trusted local files and a single writer. It detects accidental drift but provides no authentication or crash recovery. It omits timing, machine metadata and reservations. The full experimental archive below is future work.
+
+## Phase 1B accounting
+
+The [ledger](../evolve/accounting.py) uses a separate execution-budget/v1 SQLite file per run under runs/. Phase 1A fixture-run/v1 JSON Lines and its digest remain unchanged. Trusted local callers own the ledger on one thread. Never share a connection, reopen for dispatch or reuse a path.
+
+| Budget field | Unit |
+| --- | --- |
+| wall_ns | Monotonic elapsed nanoseconds since ledger initialisation, including idle time |
+| attempts | Work attempts started |
+| evaluations | Evaluations started |
+| launches | Container launches, synthetic counts only in this phase |
+| tokens | Combined model input and output tokens |
+| usd_micros | Millionths of a US dollar |
+
+All fields are exact nonnegative integers. Counter defaults are zero. No model or billing integration exists. Caller estimates must bound each action. Only trusted synthetic usage is tested.
+
+1. Create a Ledger with a fresh path and Budget. Reserve a unique work ID and a positive time allowance plus maximum counters. Only a true return authorises work. A request exceeding any remaining limit records terminal exhausted with the denied request and blocking dimensions. No counters are consumed. A reservation that expires during persistence records a timeout before dispatch.
+2. Allow one outstanding reservation. Settle once as completed, failed, cancelled or timeout. Supply actual counters including failed work. Omitted counters cost the full reserved amount. Replay derives released amounts from request minus charges. The ledger measures time independently of counter reports. A wall or counter overrun retains the full charge, suppresses observation credit and terminates the run as overrun.
+3. Only completed settlements may reference an observation. Persist and verify the external fixture first. A reference records the controller's commitment and does not authenticate the artifact. A file without a committed settlement grants no credit. Call finish after the final settlement for normal closure. Always close the handle, including on exceptions. Closing alone never implies success.
+4. After the owner stops, recover the original file with any SQLite journal intact. Replay returns committed results, spent, held, remaining, denied request and status. Missing closure yields interrupted unless already terminal. An outstanding ID remains incomplete with its entire reservation held. Elapsed time stops at the last durable event. The true crash instant is unknown. Balances are diagnostic only. Never resume interrupted work or infer refunds. Start a new run for repeats.
+
+SQLite FULL synchronous transactions append canonical JSON events and update a separate head digest atomically before dispatch or release. A failed database write closes the owner. Replay validates sequence, chained SHA-256, head and transitions against one snapshot without appending events or consulting a live clock. Reject invalid or incomplete databases and preserve them for inspection. Recovery may require SQLite journal rollback. The chain detects accidental corruption including tail loss relative to the head. It cannot authenticate records or detect rollback of the entire database.
+
+This is accounting, not preemption. The final commit cost and time after a crash cannot be measured from the preceding event. Phase 2 must independently enforce deadlines, bound teardown and verify isolation. No execution path is enabled.
 
 ## Proposed pilot
 

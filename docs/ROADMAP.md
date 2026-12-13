@@ -5,8 +5,8 @@ Each phase requires review of evidence from the previous phase. No release or pu
 | Phase | Deliverable | Exit criteria |
 | --- | --- | --- |
 | 0 · Conditional approval | Protocol and initial decision | Maintainer approves scope, measurement boundary, limits, threat model and implementation start. Record dissent and amendments. |
-| 1A · Trusted fixtures (current) | Synthetic corpus, oracle, comparators and archive | Hand cases and both baselines agree. Known incorrect outputs fail. Replaying a fixture archive yields the same verdict. Incomplete records fail closed. |
-| 1B · Accounting (pending review) | Local budget and interruption accounting | Demonstrate reservation recovery and bounded termination with trusted fixtures. No container or generated code execution. |
+| 1A · Trusted fixtures (merged) | Synthetic corpus, oracle, comparators and archive | Hand cases and both baselines agree. Known incorrect outputs fail. Replaying a fixture archive yields the same verdict. Incomplete records fail closed. |
+| 1B · Accounting (current, pending review) | Local budget and interruption accounting | Demonstrate atomic reservations, terminal exhaustion and deterministic interruption recovery with trusted fixtures. Enforced execution deadlines require the Phase 2 watchdog. No container or generated code execution. |
 | 2 · Isolation | Disposable runner | All [security gates](SECURITY.md) pass on the target machine with reviewed fixtures. Human reviewer signs off. No generated execution before this gate. |
 | 3 · Measurement | Versioned evaluation pilot | Both timing controls pass, launch and time budgets fit, and an independent reviewer reconstructs a report. Freeze the study manifest before proposals. |
 | 4 · Local MVP | One bounded single-agent search | Record a complete run including all failures, either a locked confirmation or documented abstention, zero external spend and verified teardown. Repeat analysis independently. A speedup is optional. |
