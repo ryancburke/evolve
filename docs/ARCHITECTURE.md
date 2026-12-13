@@ -62,3 +62,7 @@ Each worker represents a fresh container per trial. All exits require teardown. 
 - A proposer takes public context and returns text plus usage metadata. Keep provider details there. Defer a general plugin system, agent messaging, retrieval store and scheduler until a controlled comparison requires them. The archive is write-only from the search policy's perspective except for explicitly filtered current-run feedback.
 
 See [MVP design](DESIGN.md) for run semantics and [ADR 0001](decisions/0001-initial-architecture.md) for the pending decision.
+
+## Phase 1A boundary
+
+Only the trusted Python contract, public development inputs, standard-library comparisons and local record/replay exist. The diagrams describe future execution. The primary metric is host-observed warm service latency. The optional [guest CPU measure](EXPERIMENTS.md) requires a separately protected supervisor and calibration. Neither is implemented. No candidate-controlled clock or wrapper verdict is authoritative.

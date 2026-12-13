@@ -1,6 +1,16 @@
 # Evolve
 
-Evolve is a proposed open-source research framework for discovering faster software implementations through AI-generated changes, deterministic correctness checks and measured performance. This repository contains the design for review. There is no runnable application or performance result yet.
+Evolve is a proposed open-source research framework for discovering faster software implementations through AI-generated changes, deterministic correctness checks and measured performance. Phase 1A implements trusted correctness fixtures and deterministic analysis replay. No candidate runner, timing results or autonomous search exists.
+
+## Verify the trusted foundation
+
+From the repository root with Python 3.12, run the two named standard-library test modules.
+
+```sh
+python3.12 -m unittest -v tests.test_histogram tests.test_records
+```
+
+Tests create temporary local records. The [fixture format](docs/DESIGN.md) covers development data only. Independent review of the hand-calculated answers is welcome.
 
 A plausible optimisation can silently change an answer. A fast run can reflect a warm cache. A larger team can appear better simply because it spent more. Evolve aims to make those explanations testable by keeping the evaluator independent of the search and recording every attempt.
 

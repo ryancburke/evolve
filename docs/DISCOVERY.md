@@ -36,3 +36,9 @@ The target M4 Pro has 14 CPU cores and 24 GB unified memory. Serial trials leave
 - Require complete terminal records for all allocated attempts, including interrupted work after recovery. Recompute the same verdict from archived samples on independent review.
 - Require the [calibration controls](EXPERIMENTS.md) to pass before spending a search budget. If timing is unstable, adjust workload size or isolation in a new protocol version.
 - Count a research win only on fresh confirmation under the predeclared threshold. A null result can justify releasing the evaluator. Repeated nulls warrant checking baseline headroom and user value before adding agents.
+
+## Benchmark progression
+
+Histograms expose bin permutations that preserve totals, boundary errors and Python type confusion. They exercise deterministic replay cheaply. They provide weak evidence about optimisation breadth, floating-point stability, input-dependent complexity or timing sensitivity. Repeated scans and a library counting loop may leave little room for search.
+
+After calibration, propose a numerical reduction with a higher-precision reference, fixed absolute and relative tolerances and explicit non-finite rules. Then study unweighted shortest-path distances on synthetic sparse, dense and disconnected graphs with a queue-based BFS baseline and independent small-graph reference. Freeze representation and conversion costs and validate each workload separately before comparative studies.
