@@ -1,6 +1,6 @@
 # ADR 0001 · Start with a local evaluator and one proposer
 
-Conditionally approved 2026-12-13. Phase 1A merged. Phase 1B authorised for local accounting only.
+Conditionally approved 2026-12-13. Phases 1A and 1B merged. See [ADR 0002](0002-fixed-isolation-probes.md) for the Phase 2A exception for trusted diagnostics.
 
 ## Context
 
