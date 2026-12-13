@@ -31,9 +31,9 @@ Residual risks include kernel vulnerabilities, timing channels, shared-host inte
 
 On suspected compromise stop dispatch, isolate the VM, preserve bounded external evidence, invalidate affected runs and notify the operator. Revoke potentially exposed credentials and rebuild from trusted inputs before repeating all gates. Never replay a suspicious artifact on the host.
 
-## Phase 1A review status
+## Phase 1B review status
 
-Every proposed control remains unverified on the target machine. No launcher, guest or container is used in this phase. The trusted fixture checks run locally on reviewed data and project code only.
+Every proposed control remains unverified on the target machine. No launcher, guest or container is used in this phase. The trusted fixture checks run locally on project code and synthetic data only. The crash test invokes a fixed trusted module with a temporary ledger path. Accounting detects overruns but cannot stop work. Never open external SQLite files as trusted ledgers.
 
 For a future gate, treat the dedicated Colima VM as a second containment boundary around containers sharing its guest kernel. Configure an empty host mount list explicitly, including removal of any default home and temporary directory shares. Inspect effective guest mounts and each container mount independently. Reject unexpected shares even if read-only. Only the trusted host launcher may reach the dedicated daemon endpoint. Check the selected daemon identity, forwarding rules and effective socket permissions. No worker receives that endpoint.
 

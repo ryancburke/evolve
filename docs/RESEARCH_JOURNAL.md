@@ -28,3 +28,11 @@ Append dated entries. Preserve failed attempts and supersede errors with linked 
 **Observation** — Python 3.12.12, standard library, public development/v1 seed 7. Both comparators matched the oracle on 32 cases each. Six malformed or incorrect fixture outputs received the expected diagnoses. Repeated temporary fixture-run/v1 archives produced SHA-256 `1f55e42b042aa7e7022bbf3d767f98216d34b189c9e841692621e8b5d81632ec`. The named test modules reproduce this record locally. A deliberately broken comparator yielded 32 recorded failures in its separate regression test.
 
 **Limits** — The digest checks reproducibility, not independent correctness. Literal answers still warrant independent review. This run measures no speedup, isolation or search quality. Budget recovery remains outside Phase 1A. Stop for review.
+
+## 2026-12-13 · J003 · Phase 1B accounting and recovery
+
+**Decision** — [ADR 0001](decisions/0001-initial-architecture.md) adds an execution-budget/v1 SQLite ledger. Keep one reservation active, retain uncertain charges and never resume an interrupted run. The independent Phase 1A review also prompted clarification of frozen negative replay in the [design](DESIGN.md).
+
+**Evidence** — The three named standard-library suites passed all 30 tests (14 existing and 16 accounting). In the temporary crash fixture, the trusted process exited with status 23 after reserving 8 tokens following a completed 2-token settlement. Two recovery passes agreed on the committed observation, 8 held and zero remaining. The ledger bytes stayed unchanged. Injected head-write failures rolled back both reservation and settlement transactions in separate tests. The original fixture digest test still passed.
+
+**Limits** — Simulated units only, no spend or container launches. Reservation persistence can consume its own deadline, so the owner checks again before authorising dispatch. These tests cover process exit and transaction aborts. Physical storage failure, clock behaviour during suspension, external cost reconciliation and active deadline enforcement remain unverified. Phase 2 requires separate approval.
