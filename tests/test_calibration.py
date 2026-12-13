@@ -128,3 +128,71 @@ class CalibrationTests(unittest.TestCase):
     @staticmethod
     def interrupt(exc):
         raise exc
+
+
+class ArchiveTests(unittest.TestCase):
+    path = cal.ROOT / "docs/evidence/phase-3a.jsonl"
+
+    def test_exact_report_replay(self):
+        import json
+        expected = self.path.with_name("phase-3a-report.json").read_bytes()
+        with patch.object(cal, "measure", side_effect=AssertionError):
+            result = stats.report(self.path)
+        actual = json.dumps(result, sort_keys=True, indent=2, allow_nan=False) + "\n"
+        self.assertEqual(actual.encode(), expected)
+
+    def test_incomplete_or_corrupt_run(self):
+        lines = self.path.read_bytes().splitlines(keepends=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "raw"
+            for bad in (lines[:-1], lines[:-2] + lines[-1:], lines + lines[-1:],
+                        [lines[0].replace(b"31001", b"31002")] + lines[1:]):
+                target.write_bytes(b"".join(bad))
+                with self.assertRaises(ValueError):
+                    stats.replay(target)
+
+    def test_semantic_drift_with_new_checksum(self):
+        import json
+        lines = self.path.read_bytes().splitlines(keepends=True)
+        row = json.loads(lines[2])
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "raw"
+            for patch_row in ({"order": "AA"}, {"cases": row["cases"][::-1]},
+                              {"hashes": []}, {"id": "selection-1"}):
+                lines[2] = cal.canonical(row | patch_row)
+                footer = json.loads(lines[-1])
+                footer["sha256"] = cal.sha(b"".join(lines[:-1]))
+                target.write_bytes(b"".join(lines[:-1]) + cal.canonical(footer))
+                with self.assertRaises(ValueError):
+                    stats.replay(target)
+
+    def test_stop_on_interrupted_collection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "run"
+            with patch.object(cal, "subprocess", **{"check_output.return_value": "offline"}), \
+                    patch.object(cal, "validation", return_value=10), \
+                    patch.object(cal, "environment", return_value={"ac": True, "load": 0.1}), \
+                    patch.object(cal, "pair", side_effect=KeyboardInterrupt), \
+                    self.assertRaises(KeyboardInterrupt):
+                cal.run(directory)
+            ledger = recover(directory / "budget.db")
+            self.assertEqual(ledger["results"]["selection-0"]["kind"], "cancelled")
+            with self.assertRaises(ValueError):
+                stats.replay(directory / "timings.jsonl")
+
+    def test_stop_before_dispatch_on_battery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "run"
+            with patch.object(cal, "subprocess", **{"check_output.return_value": "offline"}), \
+                    patch.object(cal, "validation", return_value=10), \
+                    patch.object(cal, "environment", return_value={"ac": False}), \
+                    patch.object(cal, "pair") as pair:
+                self.assertEqual(cal.run(directory), "unstable")
+                pair.assert_not_called()
+            with self.assertRaises(ValueError):
+                stats.replay(directory / "timings.jsonl")
+
+    def test_deadline_interrupts_bounded_wait(self):
+        import time
+        with self.assertRaises(TimeoutError), cal.deadline(0.01):
+            time.sleep(0.25)
