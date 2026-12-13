@@ -1,0 +1,16 @@
+# Roadmap
+
+Each phase requires review of evidence from the previous phase. No release or publication is authorised by this plan.
+
+| Phase | Deliverable | Exit criteria |
+| --- | --- | --- |
+| 0 · Design review (current) | Protocol and initial decision | Maintainer approves scope, measurement boundary, limits, threat model and implementation start. Record dissent and amendments. |
+| 1 · Trusted fixtures | Synthetic corpus, oracle, comparators and archive | Hand cases and both baselines agree. Known incorrect outputs fail. Replaying a fixture archive yields the same verdict. Interrupted reservations remain accounted for. |
+| 2 · Isolation | Disposable runner | All [security gates](SECURITY.md) pass on the target machine with reviewed fixtures. Human reviewer signs off. No generated execution before this gate. |
+| 3 · Measurement | Versioned evaluation pilot | Both timing controls pass, launch and time budgets fit, and an independent reviewer reconstructs a report. Freeze the study manifest before proposals. |
+| 4 · Local MVP | One bounded single-agent search | Record a complete run including all failures, either a locked confirmation or documented abstention, zero external spend and verified teardown. Repeat analysis independently. A speedup is optional. |
+| 5 · Comparative studies | Replicated task suite | Add separately validated image and graph tasks with credible domain baselines. Preregister replication counts, matched budgets and independent-sampling control. Test coordination, provider mix and memory separately. Require explicit approval and enforceable accounting before paid calls. |
+
+Before public release select a licence, check dependency and data rights, review artifacts for secrets and unsafe content, reproduce from a clean environment and document negative results. Publish only with separate authorisation.
+
+Stop expansion if repeated measurements cannot distinguish the controls, the isolation boundary is unreliable or provenance cannot explain a verdict. Reconsider using an existing proposal engine before funding custom orchestration.

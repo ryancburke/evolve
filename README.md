@@ -1,0 +1,31 @@
+# Evolve
+
+Evolve is a proposed open-source research framework for discovering faster software implementations through AI-generated changes, deterministic correctness checks and measured performance. This repository contains the design for review. There is no runnable application or performance result yet.
+
+A plausible optimisation can silently change an answer. A fast run can reflect a warm cache. A larger team can appear better simply because it spent more. Evolve aims to make those explanations testable by keeping the evaluator independent of the search and recording every attempt.
+
+## Research questions
+
+1. Can autonomous search beat established implementations on fresh inputs?
+2. Which tasks benefit from dividing work among agents under equal budgets?
+3. Does mixing providers improve results beyond using the strongest single provider?
+4. Which search policies yield the most confirmed improvement per dollar?
+5. Does access to previous experiments improve later searches on unseen tasks?
+
+## First study
+
+Start locally with a synthetic byte histogram, a quota of one CPU and one Python function. Compare against standard-library implementations. Establish the noise floor with identical implementations and exercise rejection paths with reviewed fixtures. Then allow one local model a bounded series of proposals. A well-measured failure to beat the baseline is a valid outcome.
+
+The proposed system separates problem definitions, baseline profiling, isolated execution, validation, paired benchmarks and an experiment archive. Later studies could vary search strategy, agent count, provider mix and memory access while holding evaluation fixed. Image processing and graph workloads come after the first measurement protocol works.
+
+**Safety** — Treat generated programs as hostile. Never run them on the host. Candidate execution remains blocked pending the [security gates](docs/SECURITY.md).
+
+## Review guide
+
+- [Discovery and related work](docs/DISCOVERY.md) explains why build and when to reconsider.
+- [Architecture](docs/ARCHITECTURE.md) and [initial decision](docs/decisions/0001-initial-architecture.md) define responsibilities and alternatives.
+- [MVP design](docs/DESIGN.md) and [experiment protocol](docs/EXPERIMENTS.md) specify what counts as evidence.
+- [Roadmap](docs/ROADMAP.md) defines release gates. The [journal](docs/RESEARCH_JOURNAL.md) records decisions and results.
+- [Agent instructions](AGENTS.md) apply to repository work.
+
+Open-source release is intended. Licence selection and publication are pending.

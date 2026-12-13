@@ -1,0 +1,64 @@
+# Proposed architecture
+
+Use one local Python controller, a directory per run and a disposable execution environment. The boxes below are responsibilities. Only isolation and model inference warrant separate execution contexts initially.
+
+```mermaid
+flowchart LR
+  subgraph Trusted["Trusted local controller"]
+    P["Frozen problem and protocol"] --> O["Run controller and budget"]
+    O --> J["Oracle and timing judge"]
+    P --> J
+    O --> A["Run archive"]
+    J --> A
+    J --> F["Public feedback filter"]
+    F --> O
+    O --> L["Restricted launcher"]
+  end
+  O -->|public context| M["Local model"]
+  M -->|untrusted source as data| O
+  subgraph VM["Dedicated Colima VM"]
+    C["Disposable container"]
+  end
+  L -->|fixed policy and source| C
+  J -->|input bytes| C
+  C -->|bounded output bytes| J
+```
+
+The operator approves a manifest and records a separate cryptographic commitment to the hidden seeds before search. The controller verifies hashes, reserves budget, chooses trial order and controls state changes. The model can propose a function only. The launcher owns the fixed runtime configuration and exposes no general daemon interface to the model. The judge computes expected answers and measures elapsed time outside the candidate. The archive stores raw evidence before derived summaries. Only bounded public verdicts and development timings enter subsequent prompts.
+
+```mermaid
+sequenceDiagram
+  participant R as Controller
+  participant M as Proposer
+  participant J as Judge
+  participant W as Disposable worker
+  participant A as Archive
+  R->>A: Freeze protocol and reserve budget
+  R->>J: Check controls and profile baselines
+  loop While eligible and within budget
+    R->>M: Public task and development feedback
+    M->>R: Candidate text
+    R->>A: Record source and attempt
+    R->>J: Request development evaluation
+    J->>W: Launch under verified policy and send inputs
+    W-->>J: Raw answers
+    J->>A: Record checks and eligible timings
+    J-->>R: Sanitised verdict
+  end
+  R->>A: Lock one candidate or abstain
+  opt Candidate locked
+    R->>J: Confirm once on sealed suite
+    J->>A: Store final evidence and verdict
+  end
+```
+
+Each worker represents a fresh container per trial. All exits require teardown. On policy drift or uncertain cleanup the controller blocks further launches. See [security](SECURITY.md).
+
+## Trade-offs
+
+- A fixed sequential loop makes feedback, failure attribution and accounting inspectable. It leaves cores idle. Parallel evaluation would introduce interference into timing.
+- External timing includes transport and runtime overhead. It reduces opportunities to falsify measurements but limits claims to the measured service boundary. A separate trusted benchmark would be needed for native kernel claims.
+- Local files support inspection and replay. They assume a trusted operator and single writer. Hashes detect drift against a trusted manifest but cannot prevent an operator rewriting history.
+- A proposer takes public context and returns text plus usage metadata. Keep provider details there. Defer a general plugin system, agent messaging, retrieval store and scheduler until a controlled comparison requires them. The archive is write-only from the search policy's perspective except for explicitly filtered current-run feedback.
+
+See [MVP design](DESIGN.md) for run semantics and [ADR 0001](decisions/0001-initial-architecture.md) for the pending decision.
