@@ -1,6 +1,6 @@
 # Experiment protocol
 
-Draft for preregistration. Thresholds, sizes and counts are design choices, with no pilot data yet. Freeze a version before search. Any change after observing results starts a new study and leaves the original record intact.
+The search protocol remains a draft. The two trusted host studies below have separate frozen designs. Freeze a version before search. Any change after observing results starts a new study and leaves the original record intact.
 
 ## Hypotheses and controls
 
@@ -59,3 +59,7 @@ Freeze before collection. This is a public-input engineering pilot, with no seal
 - Apply the existing aggregate A/A band 0.95–1.05 and slow duration floor 1.20 to host pipe time. Stop before the next block on failure. As additional pilot safeguards stop on loss of AC, load average above logical core count, invalid answers or timing, or more than 10% shift in median paired midpoint duration between first and last five identical pairs. No trimming, retries or threshold tuning. Transport share is descriptive. No existing pilot sets its acceptable ceiling.
 - Interpret 1.10× as provisionally resolvable at a boundary and size only if the aggregate controls and stability pass, its A/A interval contains parity, upper endpoint is below 1.10, lower endpoint times 1.10 exceeds one, and both order medians lie within 0.95–1.05. This multiplicative noise screen is an assumption, not statistical power or a confirmation. Report control and diagnostic results even if inconclusive. No independent optimisation searches occur.
 - Limit total collection to 180 seconds, 25 pairs, 50 worker evaluations plus one validation reservation, no paid resources. Bound individual work and evidence size. An interrupted or damaged archive cannot establish a calibration pass.
+
+## Phase 3B · Host replication v1
+
+The [frozen replication protocol](REPLICATION_PROTOCOL.md) tests the proposed 30-pair rule using a constructed workload and the existing host worker. It uses public batches of 30 scored requests per arm, separate development measurements and no search or sealed inputs. See [session outcomes and uncertainty](REPLICATION.md). Leave the 1.10× median and >1.00× lower-bound rules unchanged. The evidence is insufficient to validate their operating characteristics.
