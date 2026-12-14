@@ -1,0 +1,27 @@
+Evolve public proposal v1. Use only this message. No tools, files, web, execution, tests, other agents or follow-up. Return one proposal only.
+Task byte-histogram/v1. Propose a faster deterministic CPython 3.12 function histogram(data: bytes) -> list[int] for CPU use. Valid input is exact bytes of length 0 through 1048576 inclusive. Return a fresh ordinary list of 256 exact nonnegative ints (no bool), one occurrence count per byte 0 through 255. Preserve the baseline exceptions on invalid inputs. Target low total time on 4 KiB, 64 KiB and 1 MiB inputs with uniform, constant, alternating and zero-heavy data. No timing claims.
+Reviewed baseline:
+from collections import Counter
+
+MAX_BYTES = 1 << 20
+BINS = 256
+
+def check_input(data: bytes) -> None:
+    if type(data) is not bytes:
+        raise TypeError("expected exact bytes")
+    if len(data) > MAX_BYTES:
+        raise ValueError("input exceeds 1 MiB")
+
+def counter(data: bytes) -> list[int]:
+    check_input(data)
+    counts = Counter(data)
+    return [counts[i] for i in range(BINS)]
+
+Public examples (all other bins zero): empty has no counts; bytes([255,0,255]) has {0:1,255:2}; b"banana" has {97:3,98:1,110:2}.
+Write one self-contained function with the exact signature above. Built-ins and optional local from collections import Counter only. No helpers, decorators, global state, input-specific tables, side effects, I/O, native extensions, introspection or dynamic code. Do not rely on baseline symbols.
+Reply in plain ASCII with LF, no Markdown or surrounding whitespace, at most 2048 bytes total and 1536 source bytes. Use this exact structure, replacing the placeholders:
+SOURCE
+<function source>
+END SOURCE
+RATIONALE <one short line>
+ASSUMPTIONS <one short line>
