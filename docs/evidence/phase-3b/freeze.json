@@ -1,0 +1,19 @@
+{
+  "dev_sha256": "fdd30001b64033a961c7589987c93fed124e341de646b0afcff3e535e7d37ae4",
+  "drift": -0.00018262336983099203,
+  "median": 1.1078854652130805,
+  "order": {
+    "AB": 1.1102923770986068,
+    "BA": 1.1052101356976598
+  },
+  "qualified": true,
+  "sources": {
+    "accounting": "18b695ef028eb2de3665283935091afeda98605890a33d6a923e3ada1f96fa90",
+    "analysis": "e14670a8905d50ffd4e00c2addafe21c4a67934593d46ad81ca41862fffacfcf",
+    "calibration": "045ed236baba994470285eb80bf1604aef53eeb1eb8ef0ba023702a20ac382a1",
+    "fixtures": "10f25809ac2bbc0891043729de28054ed15f5ecbd4a5313c0578fe7b9b039dcf",
+    "histogram": "3d42ede55800d8f58afcb18096eee6ac109d109e29a48f86bc357e8a589b481c",
+    "host_worker": "7086d95948223d61e0df76404be17143068030d902a0e16102e632fe6e4f44cf",
+    "replication": "b8ede8ed07ee16cd3e99ec0d021bc671f1d1c9292d0f35d059a6522bb429bd6d"
+  }
+}
