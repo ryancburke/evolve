@@ -13,3 +13,7 @@ An in-process timer dies with the supervisor. A Docker-only reaper cannot act du
 ## Review boundary
 
 Tighter parent cgroups give bounded pressure evidence without new worker commands. They do not qualify ordinary-limit workloads. Revisit before any expansion, using the [recorded limitations](../SECURITY.md#remaining-gates). No candidate interface is authorised.
+
+## Phase 4C review · 2026-12-14
+
+[ADR 0007](0007-evaluator-qualification.md) proposes independent VM termination and a resume fence before real execution. The diagnostic guard now closes its readiness pipe after one ID and records that ID in its marker and final receipt. A separate supervisor marker preserves uncertainty even if the guard later completes. This protocol needs new live review. The previous drill records describe the earlier guard only.

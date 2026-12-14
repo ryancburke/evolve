@@ -20,3 +20,7 @@ Reject floating-point or public rounded ranking, mutable best-so-far files, last
 ## Consequences
 
 The [projection and evidence](../DECISIONS.md) exercise deterministic control flow. They cannot qualify service limits or authenticate against a malicious operator. A live implementation would need independently measured bounds, real immutable source and input commitments, enforcement beyond accounting and separate security and scientific approvals. Keep the 4A denial and provisional threshold intact.
+
+## Phase 4C review · 2026-12-14
+
+The [historical sensitivity calculation](../FEASIBILITY.md#one-proposal-budget) leaves the original assumptions, projection and protected allocations intact. Even one proposal cannot currently be admitted. Revisit only with a measured and independently enforceable envelope for both completion and failure.

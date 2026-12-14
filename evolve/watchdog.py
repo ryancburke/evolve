@@ -46,7 +46,9 @@ def wait_for_end(fd, seconds):
     readable, _, _ = select.select([fd], [], [], seconds)
     if not readable:
         return "watchdog"
-    return "returned" if os.read(fd, 1) == b"D" else "supervisor_lost"
+    message = os.read(fd, 2)
+    require(message in (b"D", b""), "unexpected supervisor message")
+    return "returned" if message else "supervisor_lost"
 
 
 def check_pressure(task, stats, cid, save):
@@ -92,7 +94,7 @@ def teardown(cid, baseline, save):
         raise RuntimeError("unverified daemon")
     require(_control(*DOCKER, "ps", "-aq", "--no-trunc") == cid, "unexpected inventory")
     state = _control(*DOCKER, "inspect", "-f", "{{.State.Status}} {{.State.ExitCode}}", cid)
-    iso.cleanup(save)
+    iso.cleanup(save, cid)
     save(exit_state=state)
     require(counters("cgroup.events")["populated"] == 0, "guest tasks remain")
     _control(*SSH, "sudo", "rmdir", GROUP)
@@ -100,7 +102,14 @@ def teardown(cid, baseline, save):
     return stats, state
 
 
+def _announce(cid):
+    # stdout is exclusively the readiness frame. stdin stays open for completion.
+    require(os.write(1, cid.encode("ascii")) == 64, "short guard notification")
+    os.close(1)
+
+
 def guard(task, identity, save):
+    require(task in iso.TASKS, "unknown diagnostic")
     probe = iso.TASKS[task]
     with tempfile.TemporaryDirectory() as tmp:
         iso.ENV["DOCKER_CONFIG"] = tmp
@@ -111,24 +120,27 @@ def guard(task, identity, save):
         # A persistent fence blocks reuse on any uncertain creation or teardown.
         with PENDING.open("x") as marker:
             iso.evidence(marker, task=task, guard=os.getpid())
-        configure(task, save)
-        cid = iso._create(probe, baseline[0], profile, save)
+            configure(task, save)
+            cid = iso._create(probe, baseline[0], profile, save)
+            iso.evidence(marker, container=cid)
         seconds = 0.7 if task == "deadline" else 5
         armed = time.monotonic_ns()
         try:
-            os.write(1, cid.encode())
+            _announce(cid)
             reason = wait_for_end(0, seconds)
         finally:
             trigger = time.monotonic_ns()
             stats, state = teardown(cid, baseline, save)
-        save(trigger=reason, elapsed_ns=trigger - armed, limit_s=seconds, verified_empty=True,
-             armed_ns=armed, verified_ns=time.monotonic_ns())
-        PENDING.unlink()
+        verified = time.monotonic_ns()
         if task == "deadline":
             require(state == "exited 137", "deadline worker kill not established")
+        if reason == "returned":
+            check_pressure(task, stats, cid, save)
+        save(trigger=reason, elapsed_ns=trigger - armed, limit_s=seconds, verified_empty=True,
+             armed_ns=armed, verified_ns=verified, verified_id=cid)
+        PENDING.unlink()
         if reason != "returned":
             sys.exit(2)
-        check_pressure(task, stats, cid, save)
 
 
 if __name__ == "__main__":

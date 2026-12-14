@@ -84,6 +84,15 @@ class IsolationTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 iso.check_result(probe, code, out, "")
 
+    def test_environment_evidence_only_exposes_validated_names(self):
+        frame = "PATH=/bin\0HOSTNAME=box\0HOME=/synthetic-canary\0"
+        self.assertEqual(iso.check_result("environment", 0, frame, ""),
+                         ["HOME", "HOSTNAME", "PATH"])
+        for malformed in (frame[:-1], frame + "HOME=/\0", frame.replace("HOME=", "OTHER="),
+                          frame.replace("PATH=", "PATH")):
+            with self.assertRaises(RuntimeError):
+                iso.check_result("environment", 0, malformed, "")
+
     def test_reject_unknown_probe(self):
         with patch.object(iso, "_control") as control, self.assertRaises(KeyError):
             iso._trial("unknown", "image", "profile", lambda **kw: None)
@@ -104,10 +113,10 @@ class IsolationTests(unittest.TestCase):
     def test_reject_unowned_container(self):
         with patch.object(iso, "_control", side_effect=["a" * 64, "/other"]) as control, \
                 self.assertRaises(RuntimeError):
-            iso.cleanup(lambda **kw: None)
+            iso.cleanup(lambda **kw: None, "a" * 64)
         self.assertEqual(control.call_count, 2)
 
     def test_cleanup_must_prove_empty(self):
-        with patch.object(iso, "_control", side_effect=["", "leftover"]), \
+        with patch.object(iso, "_control", side_effect=["a"*64, "/" + iso.NAME, "", "leftover"]), \
                 self.assertRaises(RuntimeError):
-            iso.cleanup(lambda **kw: None)
+            iso.cleanup(lambda **kw: None, "a" * 64)
