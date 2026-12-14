@@ -1,0 +1,189 @@
+{
+  "drills": {
+    "cancel": {
+      "client_s": 0.3,
+      "guard_s": 0.7,
+      "kill_command_ns": 140931375,
+      "ledger_ns": null,
+      "teardown_ns": 1623654292,
+      "trigger": "supervisor_lost",
+      "trigger_ns": 45050250,
+      "verified_ns": 1668704542
+    },
+    "daemon": {
+      "client_s": 0.3,
+      "guard_s": 0.7,
+      "kill_command_ns": 197933792,
+      "ledger_ns": null,
+      "teardown_ns": 3454464500,
+      "trigger": "watchdog",
+      "trigger_ns": 704726583,
+      "verified_ns": 4159191083
+    },
+    "kill": {
+      "client_s": 0.3,
+      "guard_s": 0.7,
+      "kill_command_ns": 143474917,
+      "ledger_ns": null,
+      "teardown_ns": 1341965666,
+      "trigger": "supervisor_lost",
+      "trigger_ns": 46353750,
+      "verified_ns": 1388319416
+    },
+    "stall": {
+      "client_s": 0.3,
+      "guard_s": 0.7,
+      "kill_command_ns": 182297000,
+      "ledger_ns": null,
+      "teardown_ns": 1465684250,
+      "trigger": "watchdog",
+      "trigger_ns": 700472417,
+      "verified_ns": 2166156667
+    }
+  },
+  "probes": {
+    "cpu": {
+      "client_s": 2,
+      "guard_s": 5,
+      "kill_command_ns": 174345000,
+      "ledger_ns": 6164238417,
+      "teardown_ns": 1985282541,
+      "trigger": "returned",
+      "trigger_ns": 2011086792,
+      "verified_ns": 3996369333
+    },
+    "deadline": {
+      "client_s": 0.3,
+      "guard_s": 0.7,
+      "kill_command_ns": 186808459,
+      "ledger_ns": 4272988917,
+      "teardown_ns": 1670001916,
+      "trigger": "returned",
+      "trigger_ns": 306367250,
+      "verified_ns": 1976369166
+    },
+    "environment": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 145430833,
+      "ledger_ns": 4045502250,
+      "teardown_ns": 1567445459,
+      "trigger": "returned",
+      "trigger_ns": 54265958,
+      "verified_ns": 1621711417
+    },
+    "limits": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 144600209,
+      "ledger_ns": 3833748500,
+      "teardown_ns": 1621904542,
+      "trigger": "returned",
+      "trigger_ns": 54761416,
+      "verified_ns": 1676665958
+    },
+    "memory": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 142692875,
+      "ledger_ns": 3884299000,
+      "teardown_ns": 1427932042,
+      "trigger": "returned",
+      "trigger_ns": 50059167,
+      "verified_ns": 1477991209
+    },
+    "mounts": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 137260125,
+      "ledger_ns": 3656955583,
+      "teardown_ns": 1387151416,
+      "trigger": "returned",
+      "trigger_ns": 50761625,
+      "verified_ns": 1437913041
+    },
+    "network": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 146281541,
+      "ledger_ns": 3883532875,
+      "teardown_ns": 1510631000,
+      "trigger": "returned",
+      "trigger_ns": 52290083,
+      "verified_ns": 1562921083
+    },
+    "pids": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 143831000,
+      "ledger_ns": 3913511709,
+      "teardown_ns": 1604498042,
+      "trigger": "returned",
+      "trigger_ns": 45133375,
+      "verified_ns": 1649631417
+    },
+    "readonly": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 137766708,
+      "ledger_ns": 3840958125,
+      "teardown_ns": 1653760250,
+      "trigger": "returned",
+      "trigger_ns": 53561208,
+      "verified_ns": 1707321458
+    },
+    "socket": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 147703166,
+      "ledger_ns": 3910904000,
+      "teardown_ns": 1474498541,
+      "trigger": "returned",
+      "trigger_ns": 52352167,
+      "verified_ns": 1526850708
+    },
+    "status": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 209081000,
+      "ledger_ns": 4014107292,
+      "teardown_ns": 1482399458,
+      "trigger": "returned",
+      "trigger_ns": 51809500,
+      "verified_ns": 1534208958
+    },
+    "stderr": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 145515000,
+      "ledger_ns": 3993643708,
+      "teardown_ns": 1619292541,
+      "trigger": "returned",
+      "trigger_ns": 43536334,
+      "verified_ns": 1662828875
+    },
+    "stdout": {
+      "client_s": 5,
+      "guard_s": 5,
+      "kill_command_ns": 148374166,
+      "ledger_ns": 3788314167,
+      "teardown_ns": 1544211208,
+      "trigger": "returned",
+      "trigger_ns": 42637083,
+      "verified_ns": 1586848291
+    }
+  },
+  "reference_sha256": "72707225595ada12526b5cde038a042f98c97bf5de6cd230c6268d0a76663ae4",
+  "schema": "diagnostic-costs/v1",
+  "sensitivity": {
+    "ceiling_ns": 1800000000000,
+    "fixed_ns": 215000000000,
+    "launches": 129,
+    "max_cycle_ns": 12286821705,
+    "original_ns": 2408000000000,
+    "outside_median_ns": 3831242792,
+    "ten_second_window_scenario_ns": 1999230320168
+  },
+  "suite": "1797178802896819000",
+  "suite_ns": 53211989166
+}

@@ -22,6 +22,8 @@ SOCKET = ROOT / "docker.sock"
 LAYER = "sha256:b1e372438e833058e41e4d6416b411b725440348543505fbbf10ed030eb62740"
 POLICY = Path(__file__).with_name("policy")
 PENDING = ROOT / "phase-2b.pending"
+# Only the supervisor writes this latch. A late guard cannot clear it.
+UNCERTAIN = ROOT / "phase-4c.uncertain"
 PARENT = "/evolve-diagnostics"
 LABEL = "org.evolve.phase=2b"
 NAME = "evolve-2a-fixture"
@@ -139,16 +141,28 @@ def socket_identity():
 def review_gate():
     reviewed = "00e182271ea44a1854cf266c708b6d3e92b4bbd94eba87e2fb85536a2f025824"
     require(digest(json.dumps(PROBES, sort_keys=True).encode()) == reviewed, "fixture drift")
-    require(FILTER["defaultAction"] == "SCMP_ACT_ERRNO" and len(FILTER["syscalls"]) == 1
-            and FILTER["syscalls"][0]["action"] == "SCMP_ACT_ALLOW"
-            and not set(SYSCALLS).intersection({"socket", "mount", "unshare", "ptrace",
-                                                "clone", "clone3", "bpf", "ioctl"}),
+    policy = {"tasks": TASKS, "filter": FILTER, "host": HOST}
+    require(not set(SYSCALLS).intersection({"socket", "mount", "unshare", "ptrace",
+                                            "clone", "clone3", "bpf", "ioctl"}),
             "syscall policy drift")
+    require(digest(json.dumps(policy, sort_keys=True).encode()) ==
+            "3578a866ff8b747e3b9b3aa49f7fdbc5d250b9e06bd80915431f83355be8567d"
+            and SYSCALLS == FILTER["syscalls"][0]["names"], "diagnostic policy drift")
     return reviewed
 
 
+def quarantined():
+    for path in (PENDING, UNCERTAIN):
+        try:
+            path.lstat()  # A dangling link is not clearance.
+        except FileNotFoundError:
+            continue
+        return True
+    return False
+
+
 def preflight(save):
-    require(not PENDING.exists(), "quarantined profile")
+    require(not quarantined(), "quarantined profile")
     save(reviewed_argv=review_gate())
     profile = digest((ROOT / "colima.yaml").read_bytes())
     lima = HOME / ".colima/_lima/colima-evolve-2a/lima.yaml"
@@ -233,8 +247,12 @@ def check_result(probe, code, out, err, cid=None):
             require([line.split(":")[0].strip() for line in out.splitlines()
                      if ":" in line] == ["lo"], "external interface")
         elif probe == "environment":
-            names = [item.partition("=")[0] for item in out.split("\0") if item]
-            require(set(names) == {"PATH", "HOSTNAME", "HOME"}, "unexpected environment")
+            entries = out.split("\0")
+            require(len(entries) == 4 and entries[-1] == ""
+                    and all("=" in entry for entry in entries[:-1]), "invalid environment frame")
+            names = sorted(entry.partition("=")[0] for entry in entries[:-1])
+            require(names == ["HOME", "HOSTNAME", "PATH"], "unexpected environment")
+            return names
         elif probe == "mounts":
             check_worker_mounts(out, cid)
         elif probe == "status":
@@ -249,13 +267,12 @@ def check_result(probe, code, out, err, cid=None):
                     "privilege policy")
 
 
-def cleanup(save):
+def cleanup(save, expected):
     ids = _control(*DOCKER, "ps", "-aq", "--no-trunc", "--filter", "label=" + LABEL)
-    if ids:
-        require(re.fullmatch("[a-f0-9]{64}", ids), "unexpected fixture count")
-        require(_control(*DOCKER, "inspect", "-f", "{{.Name}}", ids) == "/" + NAME,
-                "unexpected owner")
-        _control(*DOCKER, "rm", "-f", ids)
+    require(re.fullmatch("[a-f0-9]{64}", ids) and ids == expected, "fixture identity changed")
+    require(_control(*DOCKER, "inspect", "-f", "{{.Name}}", ids) == "/" + NAME,
+            "unexpected owner")
+    _control(*DOCKER, "rm", "-f", ids)
     require(not _control(*DOCKER, "ps", "-aq"), "guest is not empty")
     save(removed=ids, empty=True)
 
@@ -293,6 +310,50 @@ def evidence(log, **fields):
     os.fsync(log.fileno())
 
 
+def _armed_id(guard, task):
+    """Require one complete ID and EOF on the dedicated readiness pipe."""
+    end = time.monotonic() + 30
+    frame = bytearray()
+    with selectors.DefaultSelector() as sel:
+        sel.register(guard.stdout, selectors.EVENT_READ)
+        while True:
+            left = end - time.monotonic()
+            require(left > 0 and sel.select(left), "guard did not arm")
+            block = os.read(guard.stdout.fileno(), 65 - len(frame))
+            if not block:
+                break
+            frame.extend(block)
+            require(len(frame) <= 64, "extra guard output")
+    require(re.fullmatch(b"[0-9a-f]{64}", frame), "guard rejected launch")
+    cid = frame.decode("ascii")
+    marker = json.dumps(dict(task=task, guard=guard.pid), sort_keys=True) + "\n"
+    marker += json.dumps(dict(container=cid)) + "\n"
+    require(stat.S_ISREG(PENDING.lstat().st_mode), "invalid guard marker")
+    with PENDING.open("rb") as stream:
+        require(stream.read(256) == marker.encode(), "wrong guard marker")
+    require(guard.poll() is None, "guard exited before start")
+    return cid
+
+
+class VerifiedCancellation(KeyboardInterrupt):
+    """The guard observed supervisor loss and verified cleanup."""
+
+
+def _check_receipt(path, cid, cancelled, status):
+    require(status == (2 if cancelled else 0) and not quarantined(), "unverified teardown")
+    with path.open("rb") as stream:
+        raw = stream.read(262145)
+    require(len(raw) <= 262144 and raw.endswith(b"\n"), "invalid guard evidence")
+    rows = [json.loads(line) for line in raw.splitlines()]
+    removals = [row for row in rows if "removed" in row]
+    require(len(removals) == 1 and removals[0]["removed"] == cid
+            and removals[0]["empty"] is True, "missing removal evidence")
+    last = rows[-1]
+    require(last["verified_empty"] is True and last["verified_id"] == cid
+            and last["trigger"] == ("supervisor_lost" if cancelled else "returned"),
+            "guard receipt mismatch")
+
+
 def _trial(task, directory, identity, save):
     probe = TASKS[task]
     seconds = {"deadline": 0.3, "cpu": 2}.get(task, 5)
@@ -301,32 +362,38 @@ def _trial(task, directory, identity, save):
             [sys.executable, "-E", "-S", "-B", "-m", "evolve.watchdog", task, identity],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
             start_new_session=True, env=ENV)
+        cancelled = False
         try:
-            with selectors.DefaultSelector() as sel:
-                sel.register(guard.stdout, selectors.EVENT_READ)
-                require(sel.select(30), "guard did not arm")
-                cid = os.read(guard.stdout.fileno(), 128).decode()
-                require(re.fullmatch("[0-9a-f]{64}", cid), "guard rejected launch")
+            cid = _armed_id(guard, task)
             save(armed=task, container=cid, deadline=seconds)
-            code, out, err = _capture((*DOCKER, "start", "-a", cid), seconds)
-            guard.stdin.write(b"D")
-            guard.stdin.flush()
+            try:
+                code, out, err = _capture((*DOCKER, "start", "-a", cid), seconds)
+            except KeyboardInterrupt:
+                cancelled = True
+            else:
+                guard.stdin.write(b"D")
+                guard.stdin.flush()
         finally:
-            guard.stdin.close()
-            guard.stdout.close()
-            status = guard.wait(timeout=45)
-        require(not PENDING.exists(), "unverified teardown")
+            try:
+                guard.stdin.close()
+            finally:
+                guard.stdout.close()
+                status = guard.wait(timeout=45)
+        _check_receipt(Path(log.name), cid, cancelled, status)
+        if cancelled:
+            raise VerifiedCancellation
     save(task=task, outcome=code, stdout=len(out), stderr=len(err),
-         diagnostic=err[:400].decode(errors="replace"),
+         diagnostic="" if probe == "environment" else err[:400].decode(errors="replace"),
          observed=out.decode() if probe in ("status", "limits", "network", "mounts") else "")
-    require(status == 0, "guard rejected trial")
     if task == "cpu" and code == "deadline":
         # The independent guard has checked nr_throttled. Report the client timeout.
         return
     if task in ("memory", "pids"):
         require(type(code) is int and code != 0, "missing resource rejection")
     else:
-        check_result(probe, code, out.decode(), err.decode(), cid)
+        checked = check_result(probe, code, out.decode(), err.decode(), cid)
+        if probe == "environment":
+            save(environment_names=checked)
 
 
 def verify(directory: Path, *, deadline_only=False):
@@ -351,11 +418,13 @@ def verify(directory: Path, *, deadline_only=False):
                                 "budget exhausted")
                         try:
                             _trial(task, directory, identity, save)
-                        except BaseException as exc:
-                            # Never imply a settled observation after uncertain teardown.
-                            if not PENDING.exists():
-                                ledger.settle(task, "cancelled" if isinstance(exc, KeyboardInterrupt)
-                                              else "failed")
+                        except VerifiedCancellation:
+                            ledger.settle(task, "cancelled")
+                            raise
+                        except BaseException:
+                            # Leave the reservation held even if a late guard clears PENDING.
+                            with UNCERTAIN.open("x") as marker:
+                                evidence(marker, task=task, reason="unverified trial")
                             raise
                         require(ledger.settle(task, "completed", observation=task) == "open",
                                 "accounting overrun")
@@ -363,7 +432,7 @@ def verify(directory: Path, *, deadline_only=False):
                 finally:
                     ledger.close()
             except BaseException as exc:
-                save(terminated=type(exc).__name__, quarantined=PENDING.exists())
+                save(terminated=type(exc).__name__, quarantined=quarantined())
                 raise
             save(verified=list(tasks))
 
