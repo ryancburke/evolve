@@ -139,3 +139,9 @@ flowchart LR
 ```
 
 Interruption stops the loop. Replay gives no credit to uncommitted observations. See [ADR 0005](decisions/0005-offline-proposal-lifecycle.md) for the alternatives and [security checklist](SECURITY.md#phase-4-security-checklist) for unresolved gates.
+
+## Phase 4B · Offline decision integrity
+
+[ADR 0006](decisions/0006-protected-decisions.md) keeps the projected pilot and observed rehearsal on separate budgets. The [pure planner](../evolve/planning.py) checks preparation, one whole attempt and a protected final balance, then recomputes feasibility after each projected debit. The draft pilot cannot start. A separately labelled synthetic scenario exercises the early-stop path.
+
+The [simulator](../evolve/decisions.py) uses fixed synthetic observations, restricted feedback, exact development ranking and one final selection or abstention. Each record requires a sequential ledger settlement. [Portable verification and local replay](DECISIONS.md#lock-and-replay) distinguish a structurally valid transcript from a committed decision. No worker, agent, holdout access or confirmation is connected.
