@@ -1,0 +1,26 @@
+def histogram(data: bytes) -> list[int]:
+    if type(data) is not bytes:
+        raise TypeError("expected exact bytes")
+    size = len(data)
+    if size > 1 << 20:
+        raise ValueError("input exceeds 1 MiB")
+    counts = [0] * 256
+    if not size:
+        return counts
+    sample = data[:16]
+    hot = max(sample, key=sample.count)
+    hits = data.count(hot)
+    if hits * 8 >= size:
+        counts[hot] = hits
+        if hits == size:
+            return counts
+        for other in sample:
+            if other != hot:
+                if data.count(other) == size - hits:
+                    counts[other] = size - hits
+                    return counts
+                break
+        data = data.translate(None, bytes((hot,)))
+    for value in data:
+        counts[value] += 1
+    return counts

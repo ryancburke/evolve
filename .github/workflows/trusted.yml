@@ -15,4 +15,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Run named trusted modules only
-        run: python3.12 -E -S -B -m unittest -v tests.test_histogram tests.test_records tests.test_accounting tests.test_isolation tests.test_watchdog tests.test_calibration tests.test_replication tests.test_simulation tests.test_decisions tests.test_lifecycle
+        run: python3.12 -E -S -B -m unittest -v tests.test_histogram tests.test_records tests.test_accounting tests.test_isolation tests.test_watchdog tests.test_calibration tests.test_replication tests.test_simulation tests.test_decisions tests.test_lifecycle tests.test_proposal_archive

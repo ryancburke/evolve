@@ -1,0 +1,61 @@
+{
+  "schema": "inert-proposal/v1",
+  "task": "byte-histogram/v1",
+  "baseline": "evolve.histogram.counter",
+  "base": "dd481551d52eda019cb3cb7a66f09e56532e693f",
+  "freeze": "e0642c3768ba0c15978f471f6db3785d1d72453a",
+  "protocol_sha256": "c643e6808fca6b033864a6147b366eb99efc93caf5cf03311e716ad793196c39",
+  "prompt_version": "Evolve public proposal v1",
+  "before_request_utc": "2026-12-14T15:06:44Z",
+  "response_observed_utc": "2026-12-14T15:07:30Z",
+  "interface": "Codex session, one separate proposer turn",
+  "task_name": "proposer",
+  "fork_turns": "none",
+  "model_requested": "gpt-6.3-astra",
+  "reasoning_effort_requested": "xhigh",
+  "mode": "standard",
+  "provider_build": null,
+  "seed": null,
+  "temperature": null,
+  "tools_requested": false,
+  "tool_use_observed": false,
+  "capture": "Visible task and final message bodies transcribed without transport metadata. ASCII with LF, no terminal LF. Source includes its last LF.",
+  "files": {
+    "prompt.txt": {
+      "bytes": 1734,
+      "sha256": "3520e7e272d0be00689404c196a98e279b55f3ea97d798d0f66fe64390152dac"
+    },
+    "response.txt": {
+      "bytes": 1010,
+      "sha256": "5f852c4a312c0a2911df266f9f678b5596561217ed80b7c45d47564456b37288"
+    },
+    "source.txt": {
+      "bytes": 802,
+      "sha256": "3d0c1824ec8c023aaeff6674637d1033695b21ef6f09c1c8511244654e7e746f"
+    }
+  },
+  "limits": {
+    "attempts": 1,
+    "visible_input_tokens": 8192,
+    "visible_output_tokens": 2048,
+    "message_bytes": 2048,
+    "source_bytes": 1536,
+    "additional_external_spend_usd": 0
+  },
+  "observed": {
+    "attempts": 1,
+    "followups": 0,
+    "evaluations": 0,
+    "launches": 0,
+    "external_api_calls": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "reasoning_tokens": null,
+    "model_cost_usd": null
+  },
+  "status": "captured_inert",
+  "executed": false,
+  "correctness": "unassessed",
+  "performance": "unmeasured",
+  "deviations": []
+}

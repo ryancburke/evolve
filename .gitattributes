@@ -1,0 +1,3 @@
+# These byte commitments must survive checkout with automatic line conversion.
+/artifacts/phase-4e/* -text
+/docs/PROPOSAL_PROTOCOL.md -text

@@ -120,3 +120,13 @@ Append dated entries. Preserve failed attempts and supersede errors with linked 
 The [three-way comparison](VM_LIFECYCLE.md#isolation-alternatives) rejects further Colima/Lima fencing work for the candidate evaluator. Investigate direct ownership in source first, then an independent ephemeral service if owner failure or wake cannot be controlled locally. No new runtime or test code. The three previously observed SSH multiplexer titles remain unexplained and untouched.
 
 A [development-only study](FEASIBILITY.md#smallest-proposed-change) would project 1,354 s for 67 workers and one proposal, leaving at most 446 s for extra costs and containment. These are assumptions. No approved change to the full protocol, no settlement of unresolved holds and no evidence of an enforced VM deadline. Stage B remains blocked.
+
+## 2026-12-14 · J012 · One inert proposal and the execution decision
+
+**Question.** Could one fresh, public request elicit a bounded replacement for the Counter histogram? Reviewed the [Phase 4D findings](https://github.com/ryancburke/evolve/pull/10#pullrequestreview-6332577271), ADRs 0001–0008, the proposal rehearsal, ledger and protocols at `dd48155`. [Commit e0642c3](https://github.com/ryancburke/evolve/commit/e0642c3768ba0c15978f471f6db3785d1d72453a) froze [the protocol](PROPOSAL_PROTOCOL.md) and prompt before the sole request.
+
+**Observation.** A separate GPT-6.3 Astra proposer turn requested at xhigh returned [one inert source proposal](FIRST_PROPOSAL.md) using prefix sampling and full-input counts. The [manifest](../artifacts/phase-4e/manifest.json) records the exact 802-byte source digest. No iteration, execution, selection or holdout access. Unknown model usage and cost. No new paid service. Structural checks alone cannot establish behaviour.
+
+**Decision.** [The two backend reviews](EXECUTION_DECISION.md) found no qualified candidate path. Direct Apple VM ownership leaves owner-loss and wake guarantees unresolved. The reviewed service can report deletion before actual stop. Require an independent observation path before even proposing a live empty-sandbox trial for approval. Keep the 1,800 s ceiling and all security gates. The 1,354 s development projection remains hypothetical. No live action, new runtime or performance claim.
+
+**Verification.** All 162 existing tests and three focused [archive checks](../tests/test_proposal_archive.py) passed offline on Python 3.12.12. Replayed the Phase 2B summary and 4C cost extract from the original trusted local records with byte-identical results. No test imports or runs the proposed function.
