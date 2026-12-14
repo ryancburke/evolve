@@ -106,3 +106,17 @@ Append dated entries. Preserve failed attempts and supersede errors with linked 
 **Decision.** [No-go](FEASIBILITY.md) for a genuine trial. Existing plan 2,408 s. An illustrative substitution of observed diagnostic overhead still yields 1,999.230 s for one proposal. Keep 1,800 s and all protected work. Failure recovery lacks a finite outer bound. The 1.10× rule remains provisional. First resolve independent stop and suspension fencing, then qualify a separately reviewed runtime and measurement boundary. No performance inference.
 
 **Offline verification.** The nine named suites passed 150 tests including 18 new checks. The archived 2B summary and 4C timing extract reproduced byte for byte with the original local files. Pipe and ledger failure tests used mocks, including delayed guard completion after a wait failure. These tests establish controller decisions only. Live guard coordination and VM shutdown remain unverified.
+
+## 2026-12-14 · J011 · VM lifecycle qualification
+
+**Decision.** From `46b9e21`, reviewed ADRs 0001–0007, [PR #4](https://github.com/ryancburke/evolve/pull/4#pullrequestreview-6320894597), [PR #9](https://github.com/ryancburke/evolve/pull/9#pullrequestreview-6328641986), both guard revisions and the installed manager versions. [ADR 0008](decisions/0008-vm-lifecycle.md) rejects the current Colima/Lima path as an independent fence. The [Stage A review](VM_LIFECYCLE.md) separates host signal attempts from exclusive ownership, observed power-off and prevention of reactivation.
+
+**Observation.** The unrelated default VZ profile's driver and agent PID records matched one user-owned host agent. There was no Evolve profile directory, yet three SSH multiplexer titles referenced the old alias. No liveness or disposal inference. No signal, guest connection, container, VM change, sleep or failure drill. The [live plan](VM_QUALIFICATION_PLAN.md) is blocked pending a concrete independently reviewed authority, pre-resume exclusion, owner-failure containment and separate authorisation.
+
+**Offline evidence.** The 150 existing tests passed before the change. All 162 named tests passed with the 12 synthetic lifecycle tests, including normal settlement and retained interrupted reservations in temporary ledgers. Reproduced the private Phase 2B summary and Phase 4C extract byte for byte. No new runtime observations. The [timing plan](FEASIBILITY.md#phase-4d-lifecycle-costs) retains the 1,800 s ceiling. Neither the 2,408 s projection nor the 1,999.230 s diagnostic scenario fits. There is still no enforceable emergency bound. No model, candidate, pilot or performance claim.
+
+### J011 · Review handoff
+
+The [three-way comparison](VM_LIFECYCLE.md#isolation-alternatives) rejects further Colima/Lima fencing work for the candidate evaluator. Investigate direct ownership in source first, then an independent ephemeral service if owner failure or wake cannot be controlled locally. No new runtime or test code. The three previously observed SSH multiplexer titles remain unexplained and untouched.
+
+A [development-only study](FEASIBILITY.md#smallest-proposed-change) would project 1,354 s for 67 workers and one proposal, leaving at most 446 s for extra costs and containment. These are assumptions. No approved change to the full protocol, no settlement of unresolved holds and no evidence of an enforced VM deadline. Stage B remains blocked.
