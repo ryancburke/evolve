@@ -87,7 +87,7 @@ The guard kills the guest subtree independently via SSH, samples counters with b
 
 Each private run has events.jsonl, budget.db and a JSON Lines file per guard. Normal evidence writes are limited to 32 KiB per event and 256 KiB per log. The [reporter](../evolve/report.py) reads trusted stopped runs, checks commitments and matching removal IDs and emits at most 16 KiB. Summary hashes support local comparison. They are not signatures. See [reproduction and restrictions](SECURITY.md#local-verification).
 
-CI runs only the six explicitly named offline suites, including fixed small host fixtures and timing replay. No discovery, VM, execution fixture or live interruption drill is part of the workflow. The offline accounting child remains a trusted fixed crash test. Repository code itself requires review.
+CI runs only the explicitly named offline suites, including fixed small host fixtures and timing replay. No discovery, VM, execution fixture or live interruption drill is part of the workflow. The offline accounting child remains a trusted fixed crash test. Repository code itself requires review.
 
 ## Phase 3A collection and replay
 
@@ -102,3 +102,14 @@ The footer commits all preceding canonical lines with SHA-256. A complete failed
 The [replication controller](../evolve/replication.py) schedules only fixed Phase 3A worker modes. One local owner creates a fresh directory per invocation. Development fixes eligibility before any confirmation. Each of five sessions has its own schedule, environment trace and Phase 1B ledger. Six fresh worker starts share one atomic pair reservation. Incomplete rows never become successful trials. Preserve interrupted archives and outstanding reservations locally without retry. A complete recorded calibration failure is reportable as an inconclusive session. A damaged or partial archive blocks full replay.
 
 The [offline analyser](../evolve/power.py) reconstructs the schedule, validates the archives and reuses the order-stratified bootstrap. It keeps both clocks separate. The unit for Wilson intervals is one eligible session per condition. See the [frozen design](REPLICATION_PROTOCOL.md) and [results](REPLICATION.md). This extension leaves the host worker, isolation diagnostics, accounting schema and Phase 3A data intact.
+
+## Phase 4A · Offline mock-search/v1
+
+One [simulation module](../evolve/simulation.py) owns a frozen Experiment snapshot, MockProposal, Attempt and Feedback records. No model or worker interface. The public task ID is byte-histogram/v1. The source selects only existing hand-case bytes in the manifest order. They are identifiers for a rehearsal and cannot represent a real submission. SHA-256 covers exact immutable bytes. The recognised fixture contains all byte values, including NUL. No parser, syntax check, score, selected source or holdout exists.
+
+- A fresh run has a 30-second ledger allowance and four attempts, reducible to zero. Each request reserves one attempt and five seconds before accessing its fixture. Evaluation, launch, token and USD limits are zero. Ledger time measures elapsed accounting time and provides no independent preemption.
+- READY enters RESERVED on a grant. A rejection returns to READY. The only recognised case enters execution_blocked. The no-argument gate must raise its specific denial. Even an unexpected normal return halts the run. Only attempt number and a fixed reason enter feedback. No feedback is sent anywhere.
+- The owner creates budget.db and events.jsonl exclusively. Canonical ASCII JSON lines contain a manifest and fixed observations. Persist each line before settling the cumulative SHA-256 including newlines. Completed means proposal handling finished, even for rejection. Denial for insufficient budget ends as exhausted. A late settlement can end as overrun without credit.
+- Replay only a stopped trusted local directory. Reconstruct the fixed transitions and compare exact bytes and ledger commitments. Incomplete accounting remains interrupted. An outstanding or timed-out attempt may leave a prefix of one uncommitted record. Ignore that prefix for feedback and preserve the file. A missing manifest or corrupt committed record prevents replay. Use Phase 1B recovery separately to inspect holds. Never resume or silently repeat work.
+
+The [reference transcript](evidence/phase-4a.jsonl) is deterministic across ordinary completed rehearsals. Full replay needs the original private ledger, including actual elapsed times. Neither copy authenticates the operator.

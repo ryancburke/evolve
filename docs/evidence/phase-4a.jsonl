@@ -1,0 +1,5 @@
+{"execution":"disabled","fixtures":["empty","text","text","all"],"limit":{"attempts":4,"evaluations":0,"launches":0,"tokens":0,"usd_micros":0,"wall_ns":30000000000},"request":{"attempts":1,"evaluations":0,"launches":0,"tokens":0,"usd_micros":0,"wall_ns":5000000000},"schema":"mock-search/v1","task":"byte-histogram/v1"}
+{"feedback":{"attempt":1,"reason":"empty"},"mock_admitted":false,"size":0,"source_sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+{"feedback":{"attempt":2,"reason":"unknown_fixture"},"mock_admitted":false,"size":6,"source_sha256":"b493d48364afe44d11c0165cf470a4164d1e2609911ef998be868d46ade3de4e"}
+{"feedback":{"attempt":3,"reason":"duplicate"},"mock_admitted":false,"size":6,"source_sha256":"b493d48364afe44d11c0165cf470a4164d1e2609911ef998be868d46ade3de4e"}
+{"feedback":{"attempt":4,"reason":"execution_disabled"},"mock_admitted":true,"size":256,"source_sha256":"40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880"}

@@ -63,3 +63,7 @@ Freeze before collection. This is a public-input engineering pilot, with no seal
 ## Phase 3B · Host replication v1
 
 The [frozen replication protocol](REPLICATION_PROTOCOL.md) tests the proposed 30-pair rule using a constructed workload and the existing host worker. It uses public batches of 30 scored requests per arm, separate development measurements and no search or sealed inputs. See [session outcomes and uncertainty](REPLICATION.md). Leave the 1.10× median and >1.00× lower-bound rules unchanged. The evidence is insufficient to validate their operating characteristics.
+
+## Phase 4A · Offline rehearsal
+
+[ADR 0005](decisions/0005-offline-proposal-lifecycle.md) authorises only a fixed simulation for review. Its four records test attempt accounting and denial. They supply no candidate evaluations, timing pairs or independent searches. The [first pilot design](OPTIMISATION.md) requires fresh preregistration, credible resource bounds and separate security and measurement approvals. The provisional 1.10× rule is unchanged.
