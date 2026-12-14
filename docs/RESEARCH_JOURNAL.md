@@ -114,3 +114,9 @@ Append dated entries. Preserve failed attempts and supersede errors with linked 
 **Observation.** The unrelated default VZ profile's driver and agent PID records matched one user-owned host agent. There was no Evolve profile directory, yet three SSH multiplexer titles referenced the old alias. No liveness or disposal inference. No signal, guest connection, container, VM change, sleep or failure drill. The [live plan](VM_QUALIFICATION_PLAN.md) is blocked pending a concrete independently reviewed authority, pre-resume exclusion, owner-failure containment and separate authorisation.
 
 **Offline evidence.** The 150 existing tests passed before the change. All 162 named tests passed with the 12 synthetic lifecycle tests, including normal settlement and retained interrupted reservations in temporary ledgers. Reproduced the private Phase 2B summary and Phase 4C extract byte for byte. No new runtime observations. The [timing plan](FEASIBILITY.md#phase-4d-lifecycle-costs) retains the 1,800 s ceiling. Neither the 2,408 s projection nor the 1,999.230 s diagnostic scenario fits. There is still no enforceable emergency bound. No model, candidate, pilot or performance claim.
+
+### J011 · Review handoff
+
+The [three-way comparison](VM_LIFECYCLE.md#isolation-alternatives) rejects further Colima/Lima fencing work for the candidate evaluator. Investigate direct ownership in source first, then an independent ephemeral service if owner failure or wake cannot be controlled locally. No new runtime or test code. The three previously observed SSH multiplexer titles remain unexplained and untouched.
+
+A [development-only study](FEASIBILITY.md#smallest-proposed-change) would project 1,354 s for 67 workers and one proposal, leaving at most 446 s for extra costs and containment. These are assumptions. No approved change to the full protocol, no settlement of unresolved holds and no evidence of an enforced VM deadline. Stage B remains blocked.

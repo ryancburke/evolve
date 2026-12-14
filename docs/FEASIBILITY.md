@@ -68,6 +68,8 @@ The auditor reproduces the original summary, checks the policy, arm and removal 
 
 ## Shortest next milestone
 
+This historical Phase 4C proposal is superseded by the [Phase 4D backend decision](VM_LIFECYCLE.md#isolation-alternatives). The current stack failed the source review. No live drill is approved.
+
 First demonstrate owner-bound **VM stop and restart fencing** with the existing sleep diagnostic under a separately reviewed test plan. Cover lost guard plus broken SSH, daemon loss and suspension. Instrument provisioning, preflight, create, readiness, kill, removal, VM disposal and ledger closure separately. Require a finite failed-run bound and verification that no resumed work can escape it. Stop or change isolation platform if impossible. Only then consider a separately reviewed, authenticated image with a fixed trusted histogram service, the [proposed protocol](ARCHITECTURE.md#proposed-isolated-histogram-protocol) and [boundary calibration](EXPERIMENTS.md#isolated-service-qualification-plan). Neither milestone authorises a generated payload.
 
 ## Phase 4D lifecycle costs
@@ -83,6 +85,18 @@ First demonstrate owner-bound **VM stop and restart fencing** with the existing 
 | Emergency VM stop, independent verification and retirement | No samples | No samples | Unknown |
 
 The residual includes teardown. Never add those rows. The earlier 4.159 s daemon-pause drill ended with guest cleanup after recovery. No VM shutdown was timed. A configured watchdog interval, Stage B abort target or proposed experiment reservation is not evidence of a maximum.
+
+### Deadline enforcement
+
+The [historical deadline records](evidence/phase-4c.json) distinguish a timer firing from the end of execution. All three observations below use guard arming as time zero. They predate the Phase 4C handshake changes.
+
+| Case | Deadline and action actually observed | Verification and remaining gap |
+| --- | --- | --- |
+| Client timeout | The client enforced a 300 ms wait on attach. The guard received completion at 306.37 ms | Guest cleanup verified at 1.977 s. Cutting off the client wait does not stop the VM |
+| Stalled supervisor | The separate guard's 700 ms timer triggered at 700.47 ms and initiated guest cgroup termination | Cleanup verified at 2.166 s with guest SSH available. No guaranteed trigger or termination latency |
+| Temporary daemon pause | The same 700 ms timer triggered at 704.73 ms | Cleanup verified at 4.159 s after daemon recovery. No verified bound for permanent loss |
+
+**No enforced VM deadline exists.** Loss of both guard and SSH, manager or owner failure, ambiguous power-off, and suspension across expiry have no verified finite recovery time. The ledger can withhold credit but cannot interrupt a VM. Reject admission if even one required containment path lacks an enforceable bound. Never infer a bound from an observed maximum.
 
 ### Instrumentation for a future approved case
 
@@ -114,3 +128,13 @@ Keep all 129 workers and 215 fixed seconds from the [one-proposal projection](#o
 | 60 | 11.8217 |
 
 The 2,408 s projection exceeds the ceiling by 608 s. Even the historical 1,999.230 s scenario exceeds it by 199.230 s before new costs. The 12-second example has room for only 37 additional seconds total. None of these examples establishes a safe F. Separately evaluate every possible failure point as elapsed prefix plus worst remaining containment, verification, custody and closure. Compare the maximum of those paths and normal completion to the cap. Never double charge overlapping work, treat an unknown interval as zero or borrow from protected confirmation. Missing a finite bound in any path denies admission, independently of other dimensions. No change to [Phase 4B](DECISIONS.md), the threshold or the ledger.
+
+Fencing is material even if emergency shutdown is rare. In the 12-second example a single extra 38 s reserve breaks the cap. Just 0.30 s of net additional work per launch costs 38.70 s across 129 launches. These are break-even illustrations. No incremental VM fencing overhead was measured. A new backend requires fresh estimates for every term, including repeating creation and disposal, before using this arithmetic for admission.
+
+### Smallest proposed change
+
+Keep the full confirmation protocol blocked. For a first engineering study, separately preregister **one proposal ending after development**, with no sealed inputs, confirmation decision, adaptation or speedup claim. The question is whether a single bounded proposal can be rejected or evaluated correctly with complete accounting, isolation and disposal evidence. Keep the 55 preparation workers, both independent development validations, five matched development pairs, symmetric warm-ups, all controls and all 215 fixed seconds including cleanup and reporting.
+
+At the original planning allowances this gives 67 launches and evaluations, one attempt, 10,240 projected tokens, zero external spend and `215 + 67 × 17 = 1,354 s`. The remaining **446 s** is the most that additional net lifecycle costs and failure reserves could consume under those assumptions. It is unavailable for another proposal. Require measured costs and enforceable end-to-end bounds on every branch, with all six budget dimensions checked separately. Otherwise do not start.
+
+This would be a different study approved before data collection. Never convert an underfunded confirmation run into development-only work, reduce the 30 pairs, transfer credit to a later study or release the protected balance. If confirmation is required, retain the original no-go and the provisional 1.10× rule.

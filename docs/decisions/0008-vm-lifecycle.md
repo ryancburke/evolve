@@ -8,9 +8,15 @@ The [source and installation review](../VM_LIFECYCLE.md) found an emergency path
 
 ## Decision
 
-**Reject this installed management path as the external fence.** Keep the [guest guard](0003-independent-watchdog.md) for its reviewed scope. Do not wrap forced manager stop, signal by PID, target an Apple service or rely on another watcher using the same privileges. No platform change or live test is authorised.
+**Do not retain Colima/Lima for candidate execution.** Keep the [guest guard](0003-independent-watchdog.md) for its reviewed scope. Do not wrap forced manager stop, signal by PID, target an Apple service or rely on another watcher using the same privileges. No platform change or live test is authorised.
 
 For any replacement require one lifecycle owner outside both Evolve processes with exclusive creation, stop, start and resume control. It must bind one disposable object to a durable, non-renewable expiry, block stale starts and prevent even transient execution after an unauthorised wake. Require containment on owner failure too. A retained VM object is worth investigating only if those properties can be established. Otherwise evaluate an independently controlled execution host or stop the pilot.
+
+## Alternatives and next decision
+
+The [comparison](../VM_LIFECYCLE.md#isolation-alternatives) favours investigating exclusive ownership of a disposable VZ object first. It eliminates the handoff through mutable process identifiers. Require source evidence for bounded termination on owner failure and denial of guest execution before wake authorisation. If either is missing, assess a separately managed ephemeral service with enforced expiry and independent retirement evidence. No backend has passed these gates.
+
+Even the pre-fence pilot exceeds its ceiling. Consider a separately preregistered [development-only feasibility study](../FEASIBILITY.md#smallest-proposed-change) only after qualification. Keep the existing confirmation protocol, accounting and limits unchanged.
 
 ## Offline invariants
 
