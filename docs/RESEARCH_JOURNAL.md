@@ -130,3 +130,13 @@ A [development-only study](FEASIBILITY.md#smallest-proposed-change) would projec
 **Decision.** [The two backend reviews](EXECUTION_DECISION.md) found no qualified candidate path. Direct Apple VM ownership leaves owner-loss and wake guarantees unresolved. The reviewed service can report deletion before actual stop. Require an independent observation path before even proposing a live empty-sandbox trial for approval. Keep the 1,800 s ceiling and all security gates. The 1,354 s development projection remains hypothetical. No live action, new runtime or performance claim.
 
 **Verification.** All 162 existing tests and three focused [archive checks](../tests/test_proposal_archive.py) passed offline on Python 3.12.12. Replayed the Phase 2B summary and 4C cost extract from the original trusted local records with byte-identical results. No test imports or runs the proposed function.
+
+## 2026-12-14 · J013 · Evidence of managed VM shutdown
+
+**Question.** Could a reviewer establish that the exact guest stopped after the creator disappeared? Reviewed the [Phase 4E findings](https://github.com/ryancburke/evolve/pull/11#pullrequestreview-6338640388) at merged base `67d97e3`, [ADR 0008](decisions/0008-vm-lifecycle.md), the prior protocol and public evidence for E2B and Modal.
+
+**Finding.** In [the pinned E2B source](SANDBOX_DECISION.md#e2b--where-the-chain-ends), the kill event can precede process exit and a checkpoint can preserve an execution ID across different Firecracker processes. Modal documents blocking termination. Neither reviewed public interface established customer-visible retirement of the exact VM and any successor after client loss. Hosted behaviour, costs and timing remain unobserved.
+
+**Decision B.** Retain the [unsent evidence request](SANDBOX_DECISION.md#draft-enquiry-to-e2b). No provisioning. The [first public evaluation](FIRST_EVALUATION.md) would also require protected observation of Python types and exceptions, independently enforced limits, data and spend approval and isolated calibration. The 1,354 s scenario is still a projection. No change to the $0 or 1,800 s limits.
+
+**Verification.** All 165 trusted offline tests passed on Python 3.12.12. Replayed the Phase 2B summary and 4C extract byte for byte. No model request, candidate execution, holdout, provider contact, account, guest action, paid service or change to the proposal, historical evidence or security gate.
