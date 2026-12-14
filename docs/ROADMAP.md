@@ -11,8 +11,8 @@ Each phase requires review of evidence from the previous phase. No release or pu
 | 2B · Diagnostic hardening (merged, security gate closed) | [Watchdog and bounded evidence](evidence/phase-2b.json) | Reproduce bounded pressure and interruption checks on reviewed diagnostics. Remaining [security gates](SECURITY.md) block untrusted execution. |
 | 3A · Host calibration (merged) | [Trusted pilot](CALIBRATION.md) | Check timing controls, disclose sensitivity and limitations, and independently replay raw evidence. |
 | 3B · Replication (merged) | [Frozen study](REPLICATION_PROTOCOL.md) and [results](REPLICATION.md) | Independently assess cross-session variability and near-threshold sensitivity. Require separate review before any new isolation commands. |
-| 4A · Offline architecture (review pending) | [Single-agent design and simulation](OPTIMISATION.md) | Reproduce charged rejections, interruption and deterministic gate denial. No model or evaluation. |
-| 4B · Offline controls (proposed, blocked) | [Protected budget and synthetic decision tests](#proposed-phase-4b) | Independent review of budget protection, selection, abstention and leakage tests. No execution approval implied. |
+| 4A · Offline architecture (merged) | [Single-agent design and simulation](OPTIMISATION.md) | Reproduce charged rejections, interruption and deterministic gate denial. No model or evaluation. |
+| 4B · Offline controls (review pending) | [Protected budgets and synthetic decisions](DECISIONS.md) | Independent review of budget protection, selection, abstention and leakage tests. No execution approval implied. |
 | Later · Local MVP (blocked) | One bounded single-agent search | Record a complete run including all failures, either a locked confirmation or documented abstention, zero external spend and verified teardown. Repeat analysis independently. A speedup is optional. |
 | 5 · Comparative studies | Replicated task suite | Add separately validated numerical, graph and later image tasks with credible domain baselines. Preregister replication counts, matched budgets and independent-sampling control. Test coordination, provider mix and memory separately. Require explicit approval and enforceable accounting before paid calls. |
 
@@ -20,7 +20,15 @@ Before public release select a licence, check dependency and data rights, review
 
 Stop expansion if repeated measurements cannot distinguish the controls, the isolation boundary is unreliable or provenance cannot explain a verdict. Reconsider using an existing proposal engine before funding custom orchestration.
 
+## Phase 4B review
+
+The [decision rehearsal](DECISIONS.md) accepts fixed offline records only. Review [ADR 0006](decisions/0006-protected-decisions.md), independently reproduce the decisions, verify denial on missing commitments and review the failed pilot budget projection. Preserve earlier study protocols and the Phase 4A simulation.
+
+Further work requires a separate decision on a feasible resource envelope within the existing ceiling. Resolve isolation, watchdog and service calibration gates before any real experiment. No model or worker activation follows from a successful simulation.
+
 ## Proposed Phase 4B
+
+Original plan below, retained for comparison with the review above.
 
 Require independent review of 4A and explicit authorisation to start. Keep the 4A schema, example and hard denial intact.
 
