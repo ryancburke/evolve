@@ -69,3 +69,48 @@ The auditor reproduces the original summary, checks the policy, arm and removal 
 ## Shortest next milestone
 
 First demonstrate owner-bound **VM stop and restart fencing** with the existing sleep diagnostic under a separately reviewed test plan. Cover lost guard plus broken SSH, daemon loss and suspension. Instrument provisioning, preflight, create, readiness, kill, removal, VM disposal and ledger closure separately. Require a finite failed-run bound and verification that no resumed work can escape it. Stop or change isolation platform if impossible. Only then consider a separately reviewed, authenticated image with a fixed trusted histogram service, the [proposed protocol](ARCHITECTURE.md#proposed-isolated-histogram-protocol) and [boundary calibration](EXPERIMENTS.md#isolated-service-qualification-plan). Neither milestone authorises a generated payload.
+
+## Phase 4D lifecycle costs
+
+**No-go remains.** The [lifecycle review](VM_LIFECYCLE.md) identified no qualified VM stop or restart fence. No new live observations. For the five successful read-only utilities in the [historical extract](evidence/phase-4c.json), the median and maximum below are descriptive statistics over mixed commands. The maximum is the largest sample. An enforceable bound would require an authority outside the failed component that can preempt it and demonstrate the result within that bound.
+
+| Seconds, five successful utilities unless indicated | Typical (median) | Observed maximum | Enforceable end-to-end maximum |
+| --- | ---: | ---: | --- |
+| Ledger reservation to settlement | 3.883533 | 4.045502 | Unknown |
+| Guard arm to trigger, including attach | 0.052290 | 0.054761 | Unknown |
+| Trigger to guest cleanup verification | 1.510631 | 1.621905 | Unknown |
+| Ledger time less arm-to-trigger | 3.831243 | 3.991236 | Unknown |
+| Emergency VM stop, independent verification and retirement | No samples | No samples | Unknown |
+
+The residual includes teardown. Never add those rows. The earlier 4.159 s daemon-pause drill ended with guest cleanup after recovery. No VM shutdown was timed. A configured watchdog interval, Stage B abort target or proposed experiment reservation is not evidence of a maximum.
+
+### Instrumentation for a future approved case
+
+Record each edge outside the guest with one independently maintained, sleep-inclusive monotonic timebase, boot identifier, tick conversion, resolution and measured observation error. Use UTC only to correlate logs. Bind events to the same owner, incarnation, lease, phase, reservation and sequence. A separate observer must survive loss of the controller and guard. During host sleep require an external time witness and proof of vCPU exclusion. Never combine raw timestamps from different clocks. Bound offsets if correlating independent observations or mark the interval unknown.
+
+| Interval | Start and end events |
+| --- | --- |
+| Admission and VM provisioning | Record outer hold and lease, then mark creation request and independently observed bound VM ready. Report admission and boot separately |
+| Preflight | First policy check to final identity match. Tag initial and repeated checks separately |
+| Creation | First exclusive subtree setup through exact container ID and post-create inspection. Split out daemon create request and response |
+| Readiness | Mark guard armed, accepted ID plus EOF, attach requested and independently observed worker start separately. No application-ready signal exists for sleep. Leave service readiness unknown |
+| Active work | Verified worker start to return or fault. Mark deadline, fault onset, detection, trigger and independently observed cessation separately. A short-lived worker missed by the observer is inconclusive |
+| Routine teardown | Trigger through kill acceptance, observed empty subtree, exact removal, parent absence and accepted receipt. Preserve intermediate times |
+| Emergency termination | From first fault or expiry to revocation, then bound stop request to completion or error. Log in-flight normal cleanup separately |
+| Power-off and retirement | Independent stopped-state observation, denial of restart and resume, disposal of storage and retirement commitment. Record request-to-proof latency even if the command never returned |
+| Evidence and accounting | Final receipt or failure classification through durable archive commitment and ledger closure or verified surviving hold. Include total elapsed from admission |
+
+Keep a bounded phase log as specified in the [Stage B proposal](VM_QUALIFICATION_PLAN.md). Report per-case raw deltas, counts, median and maximum for comparable completed cases, plus separate refused, failed, censored and unresolved cases. Report a missed observation as unknown with its last known lower bound where available. Overlapping spans are diagnostic. Use end-to-end elapsed time for admission checks. No tail estimate from one case.
+
+### Effect on the 1,800-second ceiling
+
+Keep all 129 workers and 215 fixed seconds from the [one-proposal projection](#one-proposal-budget). Let C cover one whole ordinary worker cycle and F cover extra non-overlapping lifecycle and abort reserve beyond the original allocations. For a common allowance, require `215 + 129 × C + F ≤ 1,800`. Count VM creation, stop, proof and disposal at their actual frequency. If each worker needs its own VM, move the repeated provisioning and retirement terms into C and remove any duplicated one-time charges. Do not cost 129 disposable VMs as a single boot.
+
+| Extra reserve F (illustrative seconds) | Maximum uniform C (seconds, rounded) |
+| ---: | ---: |
+| 0 | 12.2868 |
+| 30 | 12.0543 |
+| 37 | 12.0000 |
+| 60 | 11.8217 |
+
+The 2,408 s projection exceeds the ceiling by 608 s. Even the historical 1,999.230 s scenario exceeds it by 199.230 s before new costs. The 12-second example has room for only 37 additional seconds total. None of these examples establishes a safe F. Separately evaluate every possible failure point as elapsed prefix plus worst remaining containment, verification, custody and closure. Compare the maximum of those paths and normal completion to the cap. Never double charge overlapping work, treat an unknown interval as zero or borrow from protected confirmation. Missing a finite bound in any path denies admission, independently of other dimensions. No change to [Phase 4B](DECISIONS.md), the threshold or the ledger.

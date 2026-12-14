@@ -1,6 +1,6 @@
 # ADR 0007 · Require independent VM termination before candidate trials
 
-Proposed 2026-12-14 for review. The only approved guest commands remain the finite [ADR 0002](0002-fixed-isolation-probes.md) diagnostics. Nothing enables candidate execution.
+Merged for offline work in [PR #9](https://github.com/ryancburke/evolve/pull/9#pullrequestreview-6328641986). [ADR 0008](0008-vm-lifecycle.md) evaluates the installed management path. The only approved guest commands remain the finite [ADR 0002](0002-fixed-isolation-probes.md) diagnostics. Nothing enables candidate execution.
 
 ## Assessment before implementation
 
