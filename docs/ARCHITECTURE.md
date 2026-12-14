@@ -120,3 +120,22 @@ The watchdog shares host trust with the supervisor. Its independent process life
 The [calibration controller](../evolve/calibration.py) reserves a pair, generates the shared inputs and computes oracle frames before either arm. It starts a fresh [host process](../evolve/host_worker.py) per arm. The pipe carries length-prefixed data and fixed binary replies. The host process uses the existing histogram methods only. A/B order changes execution order, never ratio orientation. Each accepted record is persisted before its hash is committed to the local ledger.
 
 The [offline analyser](../evolve/analysis.py) checks schedule, inputs and timing records and reports each clock boundary separately. It never needs a live worker, VM or model. No host timings flow into an isolated study. See [ADR 0004](decisions/0004-host-calibration.md).
+
+## Phase 4A · Implemented offline boundary
+
+The [single-agent design](OPTIMISATION.md) groups the proposed workflow into preparation, attempts and a single locked confirmation. Only the following path exists for mock proposals. Neither the host benchmark nor the diagnostic launcher is connected.
+
+```mermaid
+flowchart LR
+  R[Reserve attempt] -->|denied| E[Budget exhausted]
+  R -->|granted| F[Fixed hand-case bytes]
+  F --> H[Hash and check membership]
+  H -->|rejected| A[Persist rejection and settle]
+  A -->|open| R
+  H -->|recognised| B[Execution disabled]
+  B --> C[Persist denial and settle]
+  C -->|open| D[Close ledger]
+  D --> V[Verify local archive]
+```
+
+Interruption stops the loop. Replay gives no credit to uncommitted observations. See [ADR 0005](decisions/0005-offline-proposal-lifecycle.md) for the alternatives and [security checklist](SECURITY.md#phase-4-security-checklist) for unresolved gates.

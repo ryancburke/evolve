@@ -10,10 +10,21 @@ Each phase requires review of evidence from the previous phase. No release or pu
 | 2A · Isolation foundations (merged) | Fixed diagnostics only | Named offline tests, target-machine evidence, cleanup and forced-exit recovery reviewed independently. No candidate path. |
 | 2B · Diagnostic hardening (merged, security gate closed) | [Watchdog and bounded evidence](evidence/phase-2b.json) | Reproduce bounded pressure and interruption checks on reviewed diagnostics. Remaining [security gates](SECURITY.md) block untrusted execution. |
 | 3A · Host calibration (merged) | [Trusted pilot](CALIBRATION.md) | Check timing controls, disclose sensitivity and limitations, and independently replay raw evidence. |
-| 3B · Replication (review pending) | [Frozen study](REPLICATION_PROTOCOL.md) and [results](REPLICATION.md) | Independently assess cross-session variability and near-threshold sensitivity. Require separate review before any new isolation commands. |
-| 4 · Local MVP (blocked) | One bounded single-agent search | Record a complete run including all failures, either a locked confirmation or documented abstention, zero external spend and verified teardown. Repeat analysis independently. A speedup is optional. |
+| 3B · Replication (merged) | [Frozen study](REPLICATION_PROTOCOL.md) and [results](REPLICATION.md) | Independently assess cross-session variability and near-threshold sensitivity. Require separate review before any new isolation commands. |
+| 4A · Offline architecture (review pending) | [Single-agent design and simulation](OPTIMISATION.md) | Reproduce charged rejections, interruption and deterministic gate denial. No model or evaluation. |
+| 4B · Offline controls (proposed, blocked) | [Protected budget and synthetic decision tests](#proposed-phase-4b) | Independent review of budget protection, selection, abstention and leakage tests. No execution approval implied. |
+| Later · Local MVP (blocked) | One bounded single-agent search | Record a complete run including all failures, either a locked confirmation or documented abstention, zero external spend and verified teardown. Repeat analysis independently. A speedup is optional. |
 | 5 · Comparative studies | Replicated task suite | Add separately validated numerical, graph and later image tasks with credible domain baselines. Preregister replication counts, matched budgets and independent-sampling control. Test coordination, provider mix and memory separately. Require explicit approval and enforceable accounting before paid calls. |
 
 Before public release select a licence, check dependency and data rights, review artifacts for secrets and unsafe content, reproduce from a clean environment and document negative results. Publish only with separate authorisation.
 
 Stop expansion if repeated measurements cannot distinguish the controls, the isolation boundary is unreliable or provenance cannot explain a verdict. Reconsider using an existing proposal engine before funding custom orchestration.
+
+## Proposed Phase 4B
+
+Require independent review of 4A and explicit authorisation to start. Keep the 4A schema, example and hard denial intact.
+
+1. Specify the resource envelope for the future 12-request service. Count validation, paired workers, calibration, all inference and teardown. Test a pure budget calculation with synthetic charges against single-reservation ledger semantics. A denial is terminal. Show how search ends early with enough capacity to confirm or reports infeasibility.
+2. With reviewed synthetic records only, test eligibility, above-parity selection, earliest ties, abstention and one immutable lock. Reject mismatched digests, missing observations, duplicate decisions and attempts to substitute a runner-up. Use a distinct fixture schema with no performance claims.
+3. Test that only bounded development feedback reaches a mock history. Use sentinel data to detect holdout, stderr and diagnostic leakage. Rehearse interrupted writes and replay before and after the simulated lock.
+4. Deliver an independent offline review of those invariants and update the remaining [security checklist](SECURITY.md#phase-4-security-checklist). No model, source loading, container change or live confirmation in this proposal. A separate security phase must approve any new benign worker, then qualify the actual boundary before a further decision on hostile code.
