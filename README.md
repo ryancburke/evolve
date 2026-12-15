@@ -1,10 +1,32 @@
 # Evolve
 
-Evolve studies whether AI agents can find faster software implementations while preserving correctness. The first working single-agent workflow replays [one archived histogram proposal](docs/FIRST_PROPOSAL.md) from task intake to a checked, local report. **The candidate remains unexecuted.**
+Evolve studies whether AI agents can find faster software implementations while preserving correctness. The single-agent workflow replays [one archived histogram proposal](docs/FIRST_PROPOSAL.md) through a simulated managed evaluation and a checked local report. **The candidate remains unexecuted.**
 
 ## Run the offline demo
 
 From the root of a trusted checkout, use Python 3.12. No installation, credentials, model service or sandbox is needed.
+
+```sh
+python3.12 -E -S -B -m evolve.workflow evaluate --simulate
+```
+
+```text
+Evolve | SIMULATED E2B | 0 remote launches | $0 spent
+Phase 4E | byte-histogram/v1 | verified SHA-256 3d0c1824ec8c023aaeff6674637d1033695b21ef6f09c1c8511244654e7e746f
+Request | 2 validation arms + 5 matched pairs | Counter fixture on both sides
+Oracle and API checks | 336 simulated cases per arm
+Synthetic service timings | warm-up excluded | variation and order in report
+Candidate unexecuted | correctness unverified | performance unmeasured | no confirmation
+Report saved in runs/phase-5b/report.json
+```
+
+The command runs or verifies the single-agent replay, then sends the **digest only** and public inputs to an in-memory E2B simulator. Both arms use the reviewed `Counter` function. The [controller](evolve/evaluation.py) checks the replies against the independent oracle and processes artificial timings. No candidate bytes reach the harness. **The simulation makes no measurement of the proposal.**
+
+Open `runs/phase-5b/report.json` to inspect `validation`, each pair's order, input hashes, raw `service_ns` and cleanup, then `simulated_summary`. Index zero is the warm-up in each pair arm. Repeating the command verifies the saved report without dispatch. On failure preserve the run and its ledger. An incomplete run blocks automatic retries.
+
+To rehearse the [source-free smoke test](docs/SECURITY.md#one-benign-smoke-test-proposed-only) alone, run `python3.12 -E -S -B -m evolve.workflow smoke-e2b --simulate`. Live mode is disabled.
+
+### Replay just the proposal
 
 ```sh
 python3.12 -E -S -B -m evolve.workflow replay
@@ -35,18 +57,18 @@ Run the same command again to verify the saved result without another proposal. 
 
 *This diagram shows the target architecture.* The orchestrator coordinates profiling, strategy and implementation. An isolated sandbox would run candidates, and an independent evaluator would supply evidence for the next iteration or a validated improvement.
 
-**Phase 5A implements one proposer.** A future trusted adapter could call one approved model or coordinate a Profiler → Architect → Engineer team behind the same public prompt and single response boundary. Compare competing teams or different model combinations in separate runs with matched total budgets, including coordination. Keep the evaluator, inputs and rules fixed. See the [workflow boundary](docs/ARCHITECTURE.md#phase-5a--single-agent-replay) and [execution gates](docs/SECURITY.md#phase-5a--offline-replay).
+**Phase 5A implements one proposer.** A future trusted adapter could call one approved model or coordinate a Profiler → Architect → Engineer team behind the same public prompt and single response boundary. Compare competing teams or different model combinations in separate runs with matched total budgets, including coordination. Keep the evaluator, inputs and rules fixed. See the [workflow boundary](docs/ARCHITECTURE.md#phase-5b--offline-managed-evaluation) and [execution gates](docs/SECURITY.md#phase-5b--managed-evaluation-simulation).
 
 ## Research foundation
 
-Phase 1A implements trusted correctness fixtures and deterministic analysis replay. Phase 1B adds a separate [budget ledger](docs/DESIGN.md#phase-1b-accounting) for trusted local experiments. Phases 2A and 2B add [fixed isolation diagnostics](docs/SECURITY.md#local-verification) with an independent watchdog in a dedicated Colima VM. The [evidence report](docs/evidence/phase-2b.json) covers these diagnostics only. Phase 3A measures the reviewed histogram implementations on the host. See the [calibration results](docs/CALIBRATION.md) and [raw observations](docs/evidence/phase-3a.jsonl). Phase 3B [replicates the 30-pair procedure](docs/REPLICATION.md) on the same host with fixed reviewed controls. Phase 4A [rehearses the proposal lifecycle](docs/OPTIMISATION.md) with inert fixture bytes and a closed execution gate. Phase 4B [checks projected budgets and locks synthetic decisions](docs/DECISIONS.md). The [Phase 4C feasibility review](docs/FEASIBILITY.md) finds no safe pilot within the current budget. The [Phase 4D review](docs/VM_LIFECYCLE.md) rejects the current VM management path as an independent termination and restart fence. Phase 4E records [one unexecuted AI proposal](docs/FIRST_PROPOSAL.md) and an [execution decision](docs/EXECUTION_DECISION.md). The [Phase 4F managed sandbox review](docs/SANDBOX_DECISION.md) requests evidence of final VM shutdown before any live qualification. No candidate runner or autonomous search exists.
+Phase 1A implements trusted correctness fixtures and deterministic analysis replay. Phase 1B adds a separate [budget ledger](docs/DESIGN.md#phase-1b-accounting) for trusted local experiments. Phases 2A and 2B add [fixed isolation diagnostics](docs/SECURITY.md#local-verification) with an independent watchdog in a dedicated Colima VM. The [evidence report](docs/evidence/phase-2b.json) covers these diagnostics only. Phase 3A measures the reviewed histogram implementations on the host. See the [calibration results](docs/CALIBRATION.md) and [raw observations](docs/evidence/phase-3a.jsonl). Phase 3B [replicates the 30-pair procedure](docs/REPLICATION.md) on the same host with fixed reviewed controls. Phase 4A [rehearses the proposal lifecycle](docs/OPTIMISATION.md) with inert fixture bytes and a closed execution gate. Phase 4B [checks projected budgets and locks synthetic decisions](docs/DECISIONS.md). The [Phase 4C feasibility review](docs/FEASIBILITY.md) finds no safe pilot within the current budget. The [Phase 4D review](docs/VM_LIFECYCLE.md) rejects the current VM management path as an independent termination and restart fence. Phase 4E records [one unexecuted AI proposal](docs/FIRST_PROPOSAL.md) and an [execution decision](docs/EXECUTION_DECISION.md). The [Phase 4F managed sandbox review](docs/SANDBOX_DECISION.md) requests evidence of final VM shutdown before any live qualification. [ADR 0009](docs/decisions/0009-managed-evaluation.md) proposes a managed pilot exception for independent review. No live candidate runner or autonomous search exists.
 
 ## Verify the trusted foundation
 
-From the repository root with Python 3.12, run the twelve named standard-library test modules.
+From the repository root with Python 3.12, run the thirteen named standard-library test modules.
 
 ```sh
-python3.12 -E -S -B -m unittest -v tests.test_histogram tests.test_records tests.test_accounting tests.test_isolation tests.test_watchdog tests.test_calibration tests.test_replication tests.test_simulation tests.test_decisions tests.test_lifecycle tests.test_proposal_archive tests.test_workflow
+python3.12 -E -S -B -m unittest -v tests.test_histogram tests.test_records tests.test_accounting tests.test_isolation tests.test_watchdog tests.test_calibration tests.test_replication tests.test_simulation tests.test_decisions tests.test_lifecycle tests.test_proposal_archive tests.test_workflow tests.test_evaluation
 ```
 
 Tests create temporary local records. The interruption test starts a fixed trusted Python fixture that exits without cleanup. The [fixture format](docs/DESIGN.md) covers development data only. Independent review of the hand-calculated answers is welcome.
@@ -63,7 +85,7 @@ A plausible optimisation can silently change an answer. A fast run can reflect a
 
 ## First study
 
-Start locally with a synthetic byte histogram, a quota of one CPU and one Python function. Compare against standard-library implementations. Establish the noise floor with identical implementations and exercise rejection paths with reviewed fixtures. Then allow one local model a bounded series of proposals. A well-measured failure to beat the baseline is a valid outcome.
+After independent qualification, evaluate the retained byte-histogram proposal on public data against standard-library implementations. Establish the service noise floor with identical implementations and exercise rejection paths with reviewed fixtures. A bounded optimisation search would require a separate protocol. A well-measured failure to beat the baseline is a valid outcome.
 
 The proposed system separates problem definitions, baseline profiling, isolated execution, validation, paired benchmarks and an experiment archive. Later studies could vary search strategy, agent count, provider mix and memory access while holding evaluation fixed. Image processing and graph workloads come after the first measurement protocol works.
 
