@@ -2,6 +2,14 @@
 
 Evolve is a proposed open-source research framework for discovering faster software implementations through AI-generated changes, deterministic correctness checks and measured performance. Phase 1A implements trusted correctness fixtures and deterministic analysis replay. Phase 1B adds a separate [budget ledger](docs/DESIGN.md#phase-1b-accounting) for trusted local experiments. Phases 2A and 2B add [fixed isolation diagnostics](docs/SECURITY.md#local-verification) with an independent watchdog in a dedicated Colima VM. The [evidence report](docs/evidence/phase-2b.json) covers these diagnostics only. Phase 3A measures the reviewed histogram implementations on the host. See the [calibration results](docs/CALIBRATION.md) and [raw observations](docs/evidence/phase-3a.jsonl). Phase 3B [replicates the 30-pair procedure](docs/REPLICATION.md) on the same host with fixed reviewed controls. Phase 4A [rehearses the proposal lifecycle](docs/OPTIMISATION.md) with inert fixture bytes and a closed execution gate. Phase 4B [checks projected budgets and locks synthetic decisions](docs/DECISIONS.md). The [Phase 4C feasibility review](docs/FEASIBILITY.md) finds no safe pilot within the current budget. The [Phase 4D review](docs/VM_LIFECYCLE.md) rejects the current VM management path as an independent termination and restart fence. Phase 4E records [one unexecuted AI proposal](docs/FIRST_PROPOSAL.md) and an [execution decision](docs/EXECUTION_DECISION.md). The [Phase 4F managed sandbox review](docs/SANDBOX_DECISION.md) requests evidence of final VM shutdown before any live qualification. No candidate runner or autonomous search exists.
 
+## Target architecture
+
+![Evolve target multi-agent architecture: codebase → orchestrator → profiler/architect/engineer → isolated execution → independent evaluator, with feedback to the orchestrator](docs/assets/evolve-target-architecture.svg)
+
+*Conceptual target architecture, not a diagram of currently running components.* The intended flow starts with an existing codebase, tests and optimisation objectives; an orchestrator coordinates profiling, architectural proposals and implementation; an isolated sandbox tests the candidate; and an independent evaluator supplies evidence for the next iteration or a validated improvement. A speedup is never presumed.
+
+**Current implementation:** the histogram benchmark, trusted reference checks, offline planning and budgeting, calibration, and one captured **unexecuted** AI proposal exist. The specialist-agent collaboration, autonomous orchestration and generated-candidate evaluation loop are **not implemented**. Candidate execution remains blocked pending the [security gates](docs/SECURITY.md). The initial scientific comparison will evaluate a single agent before specialist collaboration and competing teams under matched budgets.
+
 ## Verify the trusted foundation
 
 From the repository root with Python 3.12, run the eleven named standard-library test modules.

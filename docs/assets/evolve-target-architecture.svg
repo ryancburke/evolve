@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="980" viewBox="0 0 900 980" role="img" aria-labelledby="title description">
+<title id="title">Evolve target multi-agent software optimisation architecture</title>
+<desc id="description">Existing codebase flows to an orchestrator agent, then parallel Profiler, Architect and Engineer specialist agents, into an isolated execution sandbox for compilation, testing and benchmarking, and finally to an independent evaluator. The evaluator feeds results back to the orchestrator and produces a validated improved implementation.</desc>
+<rect width="900" height="980" fill="#0b1220"/>
+<g fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M450 132 V175"/><path d="m438 162 12 13 12-13"/>
+<path d="M450 300 V331 H150 V366"/><path d="M450 300 V366"/><path d="M450 331 H750 V366"/>
+<path d="M150 496 V540 H450"/><path d="M450 496 V548"/><path d="M750 496 V540 H450"/><path d="M450 548 V574"/>
+<path d="M450 696 V733"/>
+</g>
+<path d="M680 789 H865 V236 H679" fill="none" stroke="#f28c00" stroke-width="4" stroke-dasharray="10 9"/>
+<path d="m693 224 -14 12 14 12" fill="none" stroke="#f28c00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450 854 V895" stroke="#00c853" stroke-width="4"/>
+<rect x="220" y="12" width="450" height="120" rx="22" fill="#657b99"/>
+<rect x="220" y="186" width="450" height="114" rx="20" fill="#657b99"/>
+<rect x="9" y="366" width="282" height="130" rx="20" fill="#079d91"/>
+<rect x="309" y="366" width="282" height="130" rx="20" fill="#079d91"/>
+<rect x="609" y="366" width="282" height="130" rx="20" fill="#079d91"/>
+<rect x="180" y="574" width="540" height="122" rx="21" fill="#657b99"/>
+<rect x="220" y="733" width="460" height="121" rx="22" fill="#f28c00"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#fff" text-anchor="middle">
+<text x="445" y="63" font-size="31" font-weight="700">Existing codebase</text>
+<text x="445" y="100" font-size="24" font-weight="600">Code + tests + objectives</text>
+<text x="445" y="234" font-size="30" font-weight="700">Orchestrator agent</text>
+<text x="445" y="273" font-size="23" font-weight="600">Plans optimisation experiments</text>
+<text x="150" y="417" font-size="30" font-weight="700">Profiler</text>
+<text x="150" y="454" font-size="22" font-weight="600">Find bottlenecks</text>
+<text x="450" y="417" font-size="30" font-weight="700">Architect</text>
+<text x="450" y="454" font-size="22" font-weight="600">Propose strategies</text>
+<text x="750" y="417" font-size="30" font-weight="700">Engineer</text>
+<text x="750" y="454" font-size="22" font-weight="600">Implement changes</text>
+<text x="450" y="624" font-size="31" font-weight="700">Isolated execution sandbox</text>
+<text x="450" y="664" font-size="24" font-weight="600">Compile · Test · Benchmark</text>
+<text x="450" y="802" font-size="30" font-weight="700">Independent evaluator</text>
+<text x="450" y="933" font-size="31" font-weight="700" fill="#00c853">Validated improved implementation</text>
+</g>
+</svg>
