@@ -162,3 +162,17 @@ Design only, version histogram-service/v1. **No loader, service or candidate com
 [ADR 0008](decisions/0008-vm-lifecycle.md) rejects the installed Colima/Lima manager as an independent termination and restart fence. The [authority map](VM_LIFECYCLE.md#authority-and-failure-domains) separates the supervisor's forwarded Docker connection from the guard's guest SSH path. Both depend on host scheduling and the same guest. A future creator must exclusively own one disposable VM and enforce expiry and denial of restart or resume even when both Evolve processes are lost.
 
 [Offline replay](../evolve/lifecycle.py) classifies synthetic evidence only. A complete fault history may describe containment while leaving an active reservation. There is no bridge to the live controls. The [test plan](VM_QUALIFICATION_PLAN.md) cannot proceed until an exact, fail-closed lifecycle authority is independently reviewed and separately authorised.
+
+## Phase 5A · Single-agent replay
+
+The [offline CLI](../README.md#run-the-offline-demo) connects the frozen histogram objective, one trusted proposal adapter and one independent text checker. It follows [ADR 0005](decisions/0005-offline-proposal-lifecycle.md) with a separate `single-agent-replay/v1` report for the [original transcript](PROPOSAL_PROTOCOL.md). The mock experiment and its records are unchanged.
+
+1. The [coordinator](../evolve/workflow.py) accepts only the frozen task and objective. It creates one private directory and reserves one attempt for five seconds against a 30-second [local ledger](DESIGN.md#phase-1b-accounting). Other counters have zero allowance. The ledger detects overruns. It cannot preempt work.
+2. [Phase 4E replay](../evolve/phase4e.py) pins the manifest SHA-256 in trusted code, verifies the protocol and prompt, and returns the original response bytes. The [checker](../evolve/screening.py) has no model, ledger, filesystem or execution dependency. It extracts the source by framing alone. Verify the response and extracted bytes against the commitments and original source file. Reject drift. The no-argument execution gate must deny.
+3. Persist the three byte copies and pending report before committing the report digest in the ledger. Verify closure, the digest and the copies before publishing `report.json`. A committed rejection consumes the attempt. Interruption preserves any outstanding reservation. Later invocations verify the saved result without invoking the proposer. Monotonic elapsed times remain in the ledger so the report is reproducible.
+
+`captured_inert` and passed text checks leave correctness unverified, performance unmeasured and confirmation unattempted. Verified correctness requires independent oracle and API evidence. Measured performance additionally requires calibrated paired timings. A confirmed improvement requires its own selection lock, sealed inputs and approved protocol. [None of those later stages](FIRST_EVALUATION.md) is reachable here.
+
+### Replacing the proposer
+
+The sole interface takes public prompt bytes and returns one byte response. The trusted controller owns provenance, accounting and decisions. The CLI exposes only the pinned transcript. A live adapter would require a separately approved configuration, provider identity, capture protocol and enforceable budget before any request. Record usage outside the model's answer. Give a specialist team the same public boundary and charge all internal work. Vary strategy or provider across independent searches under matched controls, leaving the evaluator unchanged.

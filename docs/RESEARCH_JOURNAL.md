@@ -140,3 +140,13 @@ A [development-only study](FEASIBILITY.md#smallest-proposed-change) would projec
 **Decision B.** Retain the [unsent evidence request](SANDBOX_DECISION.md#draft-enquiry-to-e2b). No provisioning. The [first public evaluation](FIRST_EVALUATION.md) would also require protected observation of Python types and exceptions, independently enforced limits, data and spend approval and isolated calibration. The 1,354 s scenario is still a projection. No change to the $0 or 1,800 s limits.
 
 **Verification.** All 165 trusted offline tests passed on Python 3.12.12. Replayed the Phase 2B summary and 4C extract byte for byte. No model request, candidate execution, holdout, provider contact, account, guest action, paid service or change to the proposal, historical evidence or security gate.
+
+## 2026-12-15 · J014 · One offline single-agent workflow
+
+**Question.** Can a reviewer follow the [Phase 4E transcript](FIRST_PROPOSAL.md) from the frozen task through a recorded attempt and an independent check without requesting or executing code? Started at `6c42dba` and retained the [Phase 4F review](https://github.com/ryancburke/evolve/pull/12) restrictions.
+
+**Implementation.** The [one-command replay](../README.md#run-the-offline-demo) uses the existing ledger and the [Phase 4A denial](decisions/0005-offline-proposal-lifecycle.md). Only the pinned adapter is available. The [checker](../evolve/screening.py) screens the reply as bytes. The controller verifies the committed report and exact copies before publishing. A repeated invocation reads the result and an incomplete attempt cannot restart.
+
+**Observation.** Reproduced the 802-byte source digest and byte-identical report across independent local directories. Repeating the command preserved the ledger and transcript. The replay consumed one local attempt, zero model calls, zero launches and zero external spend. Original inference usage and cost remain unknown. No correctness, timing, search or confirmation result. [Execution remains blocked](SECURITY.md#phase-5a--offline-replay).
+
+**Verification.** All 165 prior tests and 20 workflow tests passed on Python 3.12.12. Covered changed commitments, missing and malformed replies, budget denial, unexpected adapter failure, interrupted settlement and closure, and refusal of execution. A local Python audit hook observed no import, compile, exec, process launch or socket events during the initial replay and reread after loading trusted modules. This observation covers the exercised paths only.
