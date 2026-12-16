@@ -38,7 +38,7 @@ class SimulatedE2B:
         start = datetime(2000, 1, 1, tzinfo=UTC)
         info = SimpleNamespace(
             sandbox_id=f"mock-{len(self.keys)}", template_id=template,
-            cpu_count=cpu_count, memory_mb=memory_mb, state="running",
+            cpu_count=cpu_count, memory_mb=memory_mb, state="running", envd_version="0.12.0",
             started_at=start, end_at=start + timedelta(seconds=timeout),
             network=network.copy(), allow_internet_access=allow_internet_access,
             volume_mounts=[], lifecycle=lifecycle.copy(),
@@ -103,4 +103,4 @@ class Handle:
     def wait(self):
         if not self.closed or self.pending:
             raise ConnectionError("incomplete command")
-        return SimpleNamespace(exit_code=0, error=None)
+        return SimpleNamespace(exit_code=0, error=None, stdout=None, stderr=None)

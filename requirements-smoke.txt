@@ -1,0 +1,3 @@
+# Optional controller dependency for a separately approved E2B smoke only.
+# PyPI universal wheel SHA-256 2317ea809ebc2a95a18f0a4e2123b3efc1eacf5d74f119916f2476e450e8dc37
+e2b==2.68.0
