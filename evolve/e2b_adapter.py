@@ -1,4 +1,4 @@
-"""E2B 2.68.0 call sequence. The only binding is the in-process SDK double."""
+"""Offline histogram adapter and shared E2B policy and marker checks."""
 
 import re
 from hashlib import sha256
@@ -40,10 +40,10 @@ def frames(cases):
     return result
 
 
-def _line(events):
+def _line(events, limit=MAX_LINE):
     # CommandHandle decodes UTF-8. One outstanding request, one ASCII line.
     parts = []
-    left = MAX_LINE
+    left = limit
     for out, err, pty in events:
         if err is not None or pty is not None:
             raise Fault("unexpected_stream")
@@ -58,39 +58,77 @@ def _line(events):
     raise Fault("short_response")
 
 
-def _settings(info):
+def settings(info, template_id, *, observed=None):
+    """Keep bounded readback even on drift. Never record unknown strings or mount data."""
     ttl = (info.end_at - info.started_at).total_seconds()
-    if (info.template_id != TEMPLATE
-            or info.state != "running" or ttl != POLICY["timeout"]
-            or type(info.cpu_count) is not int or info.cpu_count != POLICY["cpu_count"]
-            or type(info.memory_mb) is not int or info.memory_mb != POLICY["memory_mb"]
-            or info.allow_internet_access is not False or info.volume_mounts != []
-            or not info.network or info.network.get("allow_public_traffic") is not False
-            or info.network.get("expose_localhost_ports") is not False
-            or any(info.network.get(k) for k in ("allow_out", "rules", "egress_proxy", "dns_servers"))
-            or not info.lifecycle or info.lifecycle.get("on_timeout") != "kill"
-            or info.lifecycle.get("auto_resume") is not False):
+    network, lifecycle = info.network or {}, info.lifecycle or {}
+
+    def flag(value):
+        return value if type(value) is bool else None
+
+    def size(value):
+        return value if type(value) is int and 0 <= value <= 2**31 else None
+
+    result = dict(template_id=template_id if info.template_id == template_id else None,
+                  cpu_count=size(info.cpu_count), memory_mb=size(info.memory_mb),
+                  ttl_s=ttl, internet=flag(info.allow_internet_access),
+                  mounts=len(info.volume_mounts) if type(info.volume_mounts) is list else None,
+                  **{k: flag(network.get(k)) for k in POLICY["network"]},
+                  on_timeout="kill" if lifecycle.get("on_timeout") == "kill" else None,
+                  auto_resume=flag(lifecycle.get("auto_resume")))
+    extras = any(network.get(k) for k in ("allow_out", "rules", "egress_proxy", "dns_servers"))
+    if observed is not None:
+        observed.update(result, running=info.state == "running", egress_overrides=extras)
+    if (None in result.values() or info.state != "running" or ttl != POLICY["timeout"]
+            or result["cpu_count"] != POLICY["cpu_count"] or result["memory_mb"] != POLICY["memory_mb"]
+            or result["internet"] or result["mounts"] or extras or result["auto_resume"]
+            or any(result[k] for k in POLICY["network"])):
         raise Fault("configuration_mismatch")
-    return dict(template_id=info.template_id, cpu_count=info.cpu_count, memory_mb=info.memory_mb,
-                ttl_s=ttl, internet=info.allow_internet_access, mounts=len(info.volume_mounts),
-                **{k: info.network[k] for k in POLICY["network"]},
-                **{k: info.lifecycle[k] for k in POLICY["lifecycle"]})
+    return result
+
+
+def _finish(handle, events):
+    end = object()
+    if next(events, end) is not end:
+        raise Fault("trailing_output")
+    result = handle.wait()
+    if (type(result.exit_code) is not int or result.exit_code != 0
+            or result.error not in (None, "") or result.stdout is not None
+            or result.stderr is not None):
+        raise Fault("command_failed")
+
+
+def smoke_command(box):
+    """Only command shared with the separately gated real binding. No payload."""
+    handle = box.commands.run(
+        SMOKE, shell=["/usr/bin/printf", "%s\\n"], user="user",
+        background=True, stdin=False, timeout=2, retain_output=False,
+    )
+    events = iter(handle)
+    if _line(events, len(SMOKE) + 1) != SMOKE:
+        raise Fault("wrong_identity")
+    _finish(handle, events)
 
 
 def _command(box, target, payloads, clock, deadline, record):
-    smoke = target == SMOKE
     active = record["command_timeout_s"]
     start_command = clock()
     deadline = min(deadline, start_command + active * SECOND)
     if start_command >= deadline:
         raise TimeoutError
+    if target == SMOKE:
+        smoke_command(box)
+        record["ready_ns"] = clock() - start_command
+        if clock() > deadline:
+            raise TimeoutError
+        return []
     handle = box.commands.run(
-        target, shell=["/usr/bin/printf", "%s\\n"] if smoke else ["/opt/evolve/histogram-v1"],
-        user="user", background=True, stdin=not smoke, timeout=active,
+        target, shell=["/opt/evolve/histogram-v1"],
+        user="user", background=True, stdin=True, timeout=active,
         retain_output=False,
     )
     events = iter(handle)
-    if _line(events) != (SMOKE if smoke else f"ready:{target}"):
+    if _line(events) != f"ready:{target}":
         raise Fault("wrong_identity")
     record["ready_ns"] = clock() - start_command
     answers = []
@@ -110,15 +148,10 @@ def _command(box, target, payloads, clock, deadline, record):
                 raise Fault("invalid_observation")
             record["service_ns"].append(stop - start)
         answers.append(reply[4:])
-    if not smoke:
-        handle.close_stdin(request_timeout=CONTROL["request_timeout"])
-        if _line(events) != f"end:{len(payloads)}":
-            raise Fault("api_or_end_failure")
-    if next(events, None) is not None:
-        raise Fault("trailing_output")
-    result = handle.wait()
-    if type(result.exit_code) is not int or result.exit_code != 0 or result.error:
-        raise Fault("command_failed")
+    handle.close_stdin(request_timeout=CONTROL["request_timeout"])
+    if _line(events) != f"end:{len(payloads)}":
+        raise Fault("api_or_end_failure")
+    _finish(handle, events)
     if clock() > deadline:
         raise TimeoutError
     return answers
@@ -179,7 +212,7 @@ class E2BAdapter:
             if info.sandbox_id != record["sandbox_id"] or box.sandbox_id != record["sandbox_id"]:
                 box = None  # Identity disputed. Never retarget a kill from a readback.
                 raise Fault("invalid_identity")
-            record["observed"] = _settings(info)
+            record["observed"] = settings(info, TEMPLATE)
             record["preflight_ns"] = clock() - started - record["provision_ns"]
             deadline = started + POLICY["timeout"] * SECOND
             answers = _command(box, target, payloads, clock, deadline, record)
