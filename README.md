@@ -56,3 +56,7 @@ This checks the archived transcript without requesting another proposal. See the
 Can a search beat a strong baseline on fresh data once every failed attempt and coordination cost counts? First the execution environment needs independent qualification. The existing managed-service integration has only been checked with test doubles. No live run is approved.
 
 [Architecture](docs/ARCHITECTURE.md) · [Decision record](docs/decisions/0009-managed-evaluation.md) · [Research journal](docs/RESEARCH_JOURNAL.md) · [Roadmap](docs/ROADMAP.md) · [Dependencies and reuse](SCOPE.md)
+
+## Licence
+
+[MIT](LICENSE) covers original code only. Documentation, illustrations, datasets, measurement records and the entire `artifacts/` archive, including the recorded proposal and extracted candidate, are outside this grant. Third-party materials retain their own terms. See the [full scope](SCOPE.md#reuse).

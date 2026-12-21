@@ -11,6 +11,10 @@ The offline demo, archived analysis and named test modules use Python 3.12 and i
 
 ## Reuse
 
-Open-source release is intended. No licence has been selected for this snapshot. Check rights to the implementation, evidence and third-party material separately, including the archived proposal. Keep local reports, credentials, approval records and provider data out of version control.
+The [MIT licence](LICENSE) applies only to the original Python source and tests in `evolve/` and `tests/`.
+
+Documentation, illustrations, datasets, measurement records and the entire `artifacts/` archive, including the recorded proposal and extracted candidate, are outside this grant. Third-party materials retain their own terms.
+
+Keep local reports, credentials, approval records and provider data out of version control.
 
 [Return to Evolve](README.md)

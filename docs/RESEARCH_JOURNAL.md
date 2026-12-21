@@ -170,3 +170,7 @@ Inspected the [2.68.0 wheel](https://pypi.org/project/e2b/2.68.0/) as data. The 
 ## 2026-12-21 · J017 · Offline reproduction for release review
 
 On a clean copy of the Phase 5C source tree, Python 3.12.16 passed all 239 tests in the fourteen named modules. The archived [replication analysis](REPLICATION.md#offline-replay) matched the committed report byte for byte. The [simulation](../README.md#run-the-offline-demo) completed and verified the stored report on repeat, using the reviewed fixture for both arms. No new timings, model calls, remote launches or candidate execution. The [execution decision](decisions/0009-managed-evaluation.md) remains unchanged.
+
+## 2026-12-21 · J018 · Licence scope
+
+The [MIT licence](../LICENSE) covers the original source and tests. The [scope](../SCOPE.md#reuse) excludes research records and the archived proposal. The execution decision is unchanged. No new experiment, candidate execution, provider call or spend.

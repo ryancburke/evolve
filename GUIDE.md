@@ -101,4 +101,4 @@ The proposed system separates problem definitions, baseline profiling, isolated 
 - [Roadmap](docs/ROADMAP.md) defines release gates. The [journal](docs/RESEARCH_JOURNAL.md) records decisions and results.
 - [Agent instructions](AGENTS.md) apply to repository work.
 
-Open-source release is intended. Licence selection and publication are pending.
+The [MIT licence](LICENSE) applies to original code only. See [licence scope and exclusions](SCOPE.md#reuse).
