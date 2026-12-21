@@ -1,102 +1,62 @@
 # Evolve
 
-Evolve studies whether AI agents can find faster software implementations while preserving correctness. The single-agent workflow replays [one archived histogram proposal](docs/FIRST_PROPOSAL.md) through a simulated managed evaluation and a checked local report. **The candidate remains unexecuted.**
+**How would you know if an AI agent really made a program faster?** Evolve separates the agent that proposes a change from the checks that could justify using it. The first task is to count how often every byte occurs in a block of data.
+
+[Run the offline demo](#run-the-offline-demo) · [Inspect the measurements](docs/REPLICATION.md) · [Review the execution boundary](docs/SECURITY.md) · [Technical guide](GUIDE.md)
+
+## What works today
+
+One agent proposed a change. The workflow can replay that archived proposal, verify its identity and rehearse an evaluation. **The proposed program has never run. Its correctness and speed remain unknown.**
+
+| Question | Current evidence |
+| --- | --- |
+| Is this the original proposal? | A [fixed transcript](docs/FIRST_PROPOSAL.md) and recorded digests let the workflow check the bytes. |
+| Would the evaluator catch an incorrect answer? | The [offline rehearsal](GUIDE.md#run-the-offline-demo) checks results against an independent reference. Both arms use the same reviewed implementation. Timings are synthetic. |
+| How repeatable is the decision rule? | [Five measured sessions](docs/REPLICATION.md) used known controls on one machine. |
+| Does a team of agents do better? | This is a [future comparison](GUIDE.md#target-architecture). The current workflow replays a single proposer. |
 
 ## Run the offline demo
 
-From the root of a trusted checkout, use Python 3.12. No installation, credentials, model service or sandbox is needed.
+From a trusted checkout, use Python 3.12. This path requires no package installation, credentials, model service or remote sandbox.
 
 ```sh
 python3.12 -E -S -B -m evolve.workflow evaluate --simulate
 ```
 
-```text
-Evolve | SIMULATED E2B | 0 remote launches | $0 spent
-Phase 4E | byte-histogram/v1 | verified SHA-256 3d0c1824ec8c023aaeff6674637d1033695b21ef6f09c1c8511244654e7e746f
-Request | 2 validation arms + 5 matched pairs | Counter fixture on both sides
-Oracle and API checks | 336 simulated cases per arm
-Synthetic service timings | warm-up excluded | variation and order in report
-Candidate unexecuted | correctness unverified | performance unmeasured | no confirmation
-Report saved in runs/phase-5b/report.json
+Look for **0 remote launches**, **336 simulated cases per arm** and **no confirmation**. Inspect `runs/phase-5b/report.json` for the check results, order of the five matched pairs and synthetic timings. Running the command again verifies the saved report. If interrupted, preserve the run and its ledger for review.
+
+The simulator receives the proposal digest and public inputs. The candidate stays inert. Keep generated records private and treat the archived text as untrusted. Never import, compile or run it. [Execution remains blocked](docs/SECURITY.md#phase-5c--marker-binding).
+
+## A result worth reproducing
+
+A small timing difference can be real and still fall short of the agreed threshold. The calibration study compared identical implementations, then removed one redundant computation from every ten requests as a positive control.
+
+![Five measured positive-control medians and their 95% intervals. Three medians met the 1.10 times threshold and two fell short. All intervals spanned that threshold.](docs/assets/replication.svg)
+
+Across five sessions on one machine, identical implementations passed the improvement rule **0 times**. The positive control passed **3 times**. Each trial used 30 matched pairs. All five positive intervals excluded parity, and all five included 1.10×. Five sessions cannot establish a dependable detection rate.
+
+To regenerate the analysis of these archived measurements without launching a worker, use a POSIX shell.
+
+```sh
+python3.12 -E -S -B -m evolve.power | cmp - docs/evidence/phase-3b/report.json
 ```
 
-The command runs or verifies the single-agent replay, then sends the **digest only** and public inputs to an in-memory E2B simulator. Both arms use the reviewed `Counter` function. The [controller](evolve/evaluation.py) checks the replies against the independent oracle and processes artificial timings. No candidate bytes reach the harness. **The simulation makes no measurement of the proposal.**
+A match produces no output from `cmp` and returns status 0. [Inspect the exact estimates and method](docs/REPLICATION.md) or [run the named trusted tests](GUIDE.md#verify-the-trusted-foundation).
 
-Open `runs/phase-5b/report.json` to inspect `validation`, each pair's order, input hashes, raw `service_ns` and cleanup, then `simulated_summary`. Index zero is the warm-up in each pair arm. Repeating the command verifies the saved report without dispatch. On failure preserve the run and its ledger. An incomplete run blocks automatic retries.
-
-For the source-free rehearsal, run `python3.12 -E -S -B -m evolve.workflow smoke-e2b --simulate`. Both demos stay offline. Phase 5C adds a separate [E2B marker binding](evolve/e2b_smoke.py) and [operator checklist](docs/E2B_SMOKE.md). The binding has only been tested with SDK doubles. No live operation, credential use or spending is authorised.
-
-### Replay just the proposal
+## Replay just the proposal
 
 ```sh
 python3.12 -E -S -B -m evolve.workflow replay
 ```
 
-Expected output
+This checks the archived transcript without requesting another proposal. See the [replay guide](GUIDE.md#replay-just-the-proposal) for the output and interruption rules.
 
-```text
-Evolve | single-agent replay | byte-histogram/v1
-Target low total time on 4 KiB, 64 KiB and 1 MiB inputs with uniform, constant, alternating and zero-heavy data.
-Attempt 1/1 | Phase 4E | requested gpt-6.3-astra (xhigh)
-Proposal captured_inert | 802 bytes | SHA-256 3d0c1824ec8c023aaeff6674637d1033695b21ef6f09c1c8511244654e7e746f
-Commitments verified | text checks passed
-Execution blocked | correctness unverified | performance unmeasured | no confirmation
-Replay used 0 model calls and 0 launches. Original tokens and cost unknown.
-Report saved in runs/phase-5a/report.json
-```
+## What remains open
 
-The [coordinator](evolve/workflow.py) reserves one attempt, gives the frozen public prompt to the [replay proposer](evolve/phase4e.py) and checks the reply against the original commitments. The [independent checker](evolve/screening.py) reads bytes only. It checks the response format, size, function signature and indentation. Exit code 0 means the replay verified. The checks cannot establish syntax, safety, correctness or speed.
+Can a search beat a strong baseline on fresh data once every failed attempt and coordination cost counts? First the execution environment needs independent qualification. The existing managed-service integration has only been checked with test doubles. No live run is approved.
 
-Inspect `runs/phase-5a/report.json` for the original model request, usage, hashes and separate replay charges. The directory also holds inert copies of `prompt.txt`, `response.txt` and `source.txt` alongside the existing ledger format in `budget.db`. Keep these files private and treat the text as untrusted data.
+[Architecture](docs/ARCHITECTURE.md) · [Decision record](docs/decisions/0009-managed-evaluation.md) · [Research journal](docs/RESEARCH_JOURNAL.md) · [Roadmap](docs/ROADMAP.md) · [Dependencies and reuse](SCOPE.md)
 
-Run the same command again to verify the saved result without another proposal. Changed evidence, a rejected reply or an interrupted run returns a nonzero exit code. Preserve the directory for investigation. A later invocation cannot resume work, retry the request or promote a pending report.
+## Licence
 
-## Target architecture
-
-![Evolve target multi-agent architecture: codebase → orchestrator → profiler/architect/engineer → isolated execution → independent evaluator, with feedback to the orchestrator](docs/assets/evolve-target-architecture.svg)
-
-*This diagram shows the target architecture.* The orchestrator coordinates profiling, strategy and implementation. An isolated sandbox would run candidates, and an independent evaluator would supply evidence for the next iteration or a validated improvement.
-
-**Phase 5A implements one proposer.** A future trusted adapter could call one approved model or coordinate a Profiler → Architect → Engineer team behind the same public prompt and single response boundary. Compare competing teams or different model combinations in separate runs with matched total budgets, including coordination. Keep the evaluator, inputs and rules fixed. See the [workflow boundary](docs/ARCHITECTURE.md#phase-5b--offline-managed-evaluation) and [execution gates](docs/SECURITY.md#phase-5b--managed-evaluation-simulation).
-
-## Research foundation
-
-Phase 1A implements trusted correctness fixtures and deterministic analysis replay. Phase 1B adds a separate [budget ledger](docs/DESIGN.md#phase-1b-accounting) for trusted local experiments. Phases 2A and 2B add [fixed isolation diagnostics](docs/SECURITY.md#local-verification) with an independent watchdog in a dedicated Colima VM. The [evidence report](docs/evidence/phase-2b.json) covers these diagnostics only. Phase 3A measures the reviewed histogram implementations on the host. See the [calibration results](docs/CALIBRATION.md) and [raw observations](docs/evidence/phase-3a.jsonl). Phase 3B [replicates the 30-pair procedure](docs/REPLICATION.md) on the same host with fixed reviewed controls. Phase 4A [rehearses the proposal lifecycle](docs/OPTIMISATION.md) with inert fixture bytes and a closed execution gate. Phase 4B [checks projected budgets and locks synthetic decisions](docs/DECISIONS.md). The [Phase 4C feasibility review](docs/FEASIBILITY.md) finds no safe pilot within the current budget. The [Phase 4D review](docs/VM_LIFECYCLE.md) rejects the current VM management path as an independent termination and restart fence. Phase 4E records [one unexecuted AI proposal](docs/FIRST_PROPOSAL.md) and an [execution decision](docs/EXECUTION_DECISION.md). The [Phase 4F managed sandbox review](docs/SANDBOX_DECISION.md) requests evidence of final VM shutdown before any live qualification. [ADR 0009](docs/decisions/0009-managed-evaluation.md) proposes a managed pilot exception for independent review. The [Phase 5C binding](docs/decisions/0009-managed-evaluation.md#phase-5c--marker-only-binding) permits a single fixed operation after separate approval. No live candidate runner or autonomous search exists.
-
-## Verify the trusted foundation
-
-From the repository root with Python 3.12, run the fourteen named standard-library test modules.
-
-```sh
-python3.12 -E -S -B -m unittest -v tests.test_histogram tests.test_records tests.test_accounting tests.test_isolation tests.test_watchdog tests.test_calibration tests.test_replication tests.test_simulation tests.test_decisions tests.test_lifecycle tests.test_proposal_archive tests.test_workflow tests.test_evaluation tests.test_e2b_smoke
-```
-
-Tests create temporary local records. The E2B tests use strict mocks with synthetic data. They require no account or installed SDK. The interruption test starts a fixed trusted Python fixture that exits without cleanup. The [fixture format](docs/DESIGN.md) covers development data only. Independent review of the hand-calculated answers is welcome.
-
-A plausible optimisation can silently change an answer. A fast run can reflect a warm cache. A larger team can appear better simply because it spent more. Evolve aims to make those explanations testable by keeping the evaluator independent of the search and recording every attempt.
-
-## Research questions
-
-1. Can autonomous search beat established implementations on fresh inputs?
-2. Which tasks benefit from dividing work among agents under equal budgets?
-3. Does mixing providers improve results beyond using the strongest single provider?
-4. Which search policies yield the most confirmed improvement per dollar?
-5. Does access to previous experiments improve later searches on unseen tasks?
-
-## First study
-
-After independent qualification, evaluate the retained byte-histogram proposal on public data against standard-library implementations. Establish the service noise floor with identical implementations and exercise rejection paths with reviewed fixtures. A bounded optimisation search would require a separate protocol. A well-measured failure to beat the baseline is a valid outcome.
-
-The proposed system separates problem definitions, baseline profiling, isolated execution, validation, paired benchmarks and an experiment archive. Later studies could vary search strategy, agent count, provider mix and memory access while holding evaluation fixed. Image processing and graph workloads come after the first measurement protocol works.
-
-**Safety** — Treat generated programs as hostile. Never run them on the host. Candidate execution remains blocked pending the [security gates](docs/SECURITY.md).
-
-## Review guide
-
-- [Discovery and related work](docs/DISCOVERY.md) explains why build and when to reconsider.
-- [Architecture](docs/ARCHITECTURE.md) and [initial decision](docs/decisions/0001-initial-architecture.md) define responsibilities and alternatives.
-- [MVP design](docs/DESIGN.md) and [experiment protocol](docs/EXPERIMENTS.md) specify what counts as evidence.
-- [Roadmap](docs/ROADMAP.md) defines release gates. The [journal](docs/RESEARCH_JOURNAL.md) records decisions and results.
-- [Agent instructions](AGENTS.md) apply to repository work.
-
-Open-source release is intended. Licence selection and publication are pending.
+[MIT](LICENSE) covers original code only. Documentation, illustrations, datasets, measurement records and the entire `artifacts/` archive, including the recorded proposal and extracted candidate, are outside this grant. Third-party materials retain their own terms. See the [full scope](SCOPE.md#reuse).

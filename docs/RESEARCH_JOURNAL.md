@@ -166,3 +166,11 @@ Started at `d799e86` after the [Phase 5B review](https://github.com/ryancburke/e
 Inspected the [2.68.0 wheel](https://pypi.org/project/e2b/2.68.0/) as data. The [static check](../tests/check_e2b_wheel.py) matched its digest, nine call signatures and four result shapes. The mock now models disabled output retention. All 211 previous tests and 28 new [offline checks](../tests/test_e2b_smoke.py) passed on Python 3.12.12. A late creation ID allowed cleanup only. A lost response left the instance unknown. A kill acknowledgement without subsequent absence blocked success. Even a successful mock kept the reservation because billing was unavailable.
 
 **NO-GO for live use.** The [checklist](E2B_SMOKE.md) requires independent review, explicit transfer and operator approval, a verified project and build, and a demonstrated spend bound. The proposed US$0.01 is a planning limit. No SDK installation or execution, real credential use, authenticated E2B request, sandbox, new inference, candidate execution, holdout access or spend. No change to the 1,800 s ceiling or scientific evidence.
+
+## 2026-12-21 · J017 · Offline reproduction for release review
+
+On a clean copy of the Phase 5C source tree, Python 3.12.16 passed all 239 tests in the fourteen named modules. The archived [replication analysis](REPLICATION.md#offline-replay) matched the committed report byte for byte. The [simulation](../README.md#run-the-offline-demo) completed and verified the stored report on repeat, using the reviewed fixture for both arms. No new timings, model calls, remote launches or candidate execution. The [execution decision](decisions/0009-managed-evaluation.md) remains unchanged.
+
+## 2026-12-21 · J018 · Licence scope
+
+The [MIT licence](../LICENSE) covers the original source and tests. The [scope](../SCOPE.md#reuse) excludes research records and the archived proposal. The execution decision is unchanged. No new experiment, candidate execution, provider call or spend.
