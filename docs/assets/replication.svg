@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="476" viewBox="0 0 920 476" role="img" aria-labelledby="title description">
+  <title id="title">Three of five positive controls met the threshold</title>
+  <desc id="description">In five trials with 30 matched pairs each, all 95 percent intervals crossed the 1.10 threshold. Medians cleared it in sessions one, four and five. Both implementations used reviewed code.</desc>
+  <rect width="920" height="476" rx="12" fill="#f3f7f6"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#143933">
+    <text x="34" y="46" font-weight="bold" font-size="26">When did removing work meet the speed threshold?</text>
+    <text x="34" y="78" font-size="18">Median time ratio and 95% bootstrap interval for each positive control</text>
+    <g font-size="15" font-weight="bold" letter-spacing="1.2">
+      <text x="34" y="127">SESSION</text>
+      <text x="700" y="127" text-anchor="end">MEDIAN</text>
+      <text x="737" y="127">VERDICT</text>
+      <text x="393" y="127" text-anchor="middle" fill="#99451a">1.10× THRESHOLD</text>
+    </g>
+    <path d="M237 141v237" stroke="#cadad5" stroke-width="1.6" stroke-dasharray="4 4"/><text x="237" y="404" font-size="16" text-anchor="middle">1.090</text>
+    <path d="M315 141v237" stroke="#cadad5" stroke-width="1.6" stroke-dasharray="4 4"/><text x="315" y="404" font-size="16" text-anchor="middle">1.095</text>
+    <path d="M393 141v237" stroke="#99451a" stroke-width="1.6" stroke-dasharray="4 4"/><text x="393" y="404" font-size="16" text-anchor="middle">1.100</text>
+    <path d="M471 141v237" stroke="#cadad5" stroke-width="1.6" stroke-dasharray="4 4"/><text x="471" y="404" font-size="16" text-anchor="middle">1.105</text>
+    <path d="M549 141v237" stroke="#cadad5" stroke-width="1.6" stroke-dasharray="4 4"/><text x="549" y="404" font-size="16" text-anchor="middle">1.110</text>
+    <g font-size="18" transform="translate(0 160)">
+      <text x="34" y="6">Session 1</text>
+      <path d="M357.68 0H536.72M357.68 -7v14M536.72 -7v14" fill="none" stroke="#006456" stroke-width="3"/>
+      <circle cx="416.96" cy="0" r="7" stroke="white" stroke-width="2" fill="#006456"/>
+      <text x="700" y="6" text-anchor="end">1.1015×</text>
+      <text x="737" y="6" fill="#006456" font-weight="bold">Met</text>
+    </g>
+    <g font-size="18" transform="translate(0 209)">
+      <text x="34" y="6">Session 2</text>
+      <path d="M237.81 0H408.48M237.81 -7v14M408.48 -7v14" fill="none" stroke="#82411c" stroke-width="3"/>
+      <circle cx="334.98" cy="0" r="7" stroke="white" stroke-width="2" fill="#82411c"/>
+      <text x="700" y="6" text-anchor="end">1.0963×</text>
+      <text x="737" y="6" fill="#82411c" font-weight="bold">Fell short</text>
+    </g>
+    <g font-size="18" transform="translate(0 258)">
+      <text x="34" y="6">Session 3</text>
+      <path d="M227.61 0H535.58M227.61 -7v14M535.58 -7v14" fill="none" stroke="#82411c" stroke-width="3"/>
+      <circle cx="369.18" cy="0" r="7" stroke="white" stroke-width="2" fill="#82411c"/>
+      <text x="700" y="6" text-anchor="end">1.0985×</text>
+      <text x="737" y="6" fill="#82411c" font-weight="bold">Fell short</text>
+    </g>
+    <g font-size="18" transform="translate(0 307)">
+      <text x="34" y="6">Session 4</text>
+      <path d="M327.68 0H542.39M327.68 -7v14M542.39 -7v14" fill="none" stroke="#006456" stroke-width="3"/>
+      <circle cx="471.12" cy="0" r="7" stroke="white" stroke-width="2" fill="#006456"/>
+      <text x="700" y="6" text-anchor="end">1.1050×</text>
+      <text x="737" y="6" fill="#006456" font-weight="bold">Met</text>
+    </g>
+    <g font-size="18" transform="translate(0 356)">
+      <text x="34" y="6">Session 5</text>
+      <path d="M323.22 0H603.05M323.22 -7v14M603.05 -7v14" fill="none" stroke="#006456" stroke-width="3"/>
+      <circle cx="395.23" cy="0" r="7" stroke="white" stroke-width="2" fill="#006456"/>
+      <text x="700" y="6" text-anchor="end">1.1001×</text>
+      <text x="737" y="6" fill="#006456" font-weight="bold">Met</text>
+    </g>
+    <text x="34" y="450" font-size="17">30 matched pairs per trial on one host. The verdict uses the unrounded median.</text>
+  </g>
+</svg>
